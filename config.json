@@ -1,0 +1,8 @@
+{
+  "series_slug": "demo",
+  "language": { "narrative": "th", "prompt": "en" },
+  "image_defaults": { "panel": "1024x1536", "sheet": "1024x1024" },
+  "style_suffix": "consistent webtoon art style, clean line art, soft cel shading",
+  "fonts": { "thai": "assets/fonts/NotoSansThai-Regular.ttf" },
+  "paths": { "series_root": "series" }
+}
