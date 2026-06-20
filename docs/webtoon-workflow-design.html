@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Webtoon Prompt &amp; Reference Pipeline — Design</title>
+<style>
+  :root{
+    --bg:#fafaf7; --surface:#ffffff; --surface2:#f1efe8; --text:#2c2c2a; --muted:#5f5e5a; --hint:#888780;
+    --border:rgba(0,0,0,.12); --info-bg:#e6f1fb; --info-fg:#0c447c; --warn-bg:#faeeda; --warn-fg:#854f0b;
+    --ok-bg:#eaf3de; --ok-fg:#3b6d11; --pur-bg:#eeedfe; --pur-fg:#3c3489; --co-bg:#faece7; --co-fg:#993c1d; --radius:12px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#1b1b19; --surface:#26261f; --surface2:#2c2c2a; --text:#f1efe8; --muted:#b4b2a9; --hint:#888780;
+      --border:rgba(255,255,255,.14); --info-bg:#0c447c; --info-fg:#b5d4f4; --warn-bg:#633806; --warn-fg:#fac775;
+      --ok-bg:#27500a; --ok-fg:#c0dd97; --pur-bg:#3c3489; --pur-fg:#cecbf6; --co-bg:#712b13; --co-fg:#f5c4b3;
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Sarabun","Noto Sans Thai",Roboto,sans-serif;
+    line-height:1.7; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:960px; margin:0 auto; padding:2.5rem 1.25rem 4rem;}
+  h1{font-size:28px; font-weight:600; margin:0 0 .25rem;}
+  h2{font-size:20px; font-weight:600; margin:2.4rem 0 .8rem; display:flex; align-items:center; gap:.5rem;}
+  h2 .n{font-size:13px; color:var(--info-fg); background:var(--info-bg); border-radius:999px; width:1.6em; height:1.6em; display:inline-flex; align-items:center; justify-content:center; font-weight:600;}
+  h3{font-size:16px; font-weight:600; margin:1.4rem 0 .5rem;}
+  p{margin:.5rem 0;}
+  .lede{color:var(--muted); font-size:16px; margin-top:.25rem;}
+  .meta{color:var(--hint); font-size:13px; margin-top:.5rem;}
+  code{font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace; font-size:.86em; background:var(--surface2); padding:.1rem .35rem; border-radius:6px;}
+  pre{background:var(--surface2); border:1px solid var(--border); border-radius:var(--radius); padding:1rem; overflow:auto; font-size:13px; line-height:1.55;}
+  pre code{background:none; padding:0;}
+  .legend{display:flex; flex-wrap:wrap; gap:.5rem; margin:1rem 0 1.25rem;}
+  .chip{display:inline-flex; align-items:center; gap:.4rem; font-size:13px; padding:.25rem .7rem; border-radius:999px;}
+  .chip.info{background:var(--info-bg); color:var(--info-fg);}
+  .chip.warn{background:var(--warn-bg); color:var(--warn-fg);}
+  .chip.ok{background:var(--ok-bg); color:var(--ok-fg);}
+  .chip.human{background:var(--surface2); color:var(--muted); border:1px dashed var(--border);}
+  .wf{border:1px solid var(--border); border-radius:var(--radius); padding:1rem 1.1rem 1.2rem; margin:.75rem 0 1.25rem; background:var(--surface);}
+  .wf > .hd{display:flex; align-items:center; gap:.6rem; margin-bottom:.9rem;}
+  .wf .pill{font-size:12px; font-weight:600; padding:.2rem .6rem; border-radius:999px;}
+  .pill.once{background:var(--pur-bg); color:var(--pur-fg);}
+  .pill.loop{background:var(--ok-bg); color:var(--ok-fg);}
+  .flow{display:flex; flex-direction:column; gap:.4rem;}
+  .node{display:flex; align-items:flex-start; gap:.8rem; padding:.7rem .85rem; border:1px solid var(--border); border-radius:var(--radius); background:var(--bg);}
+  .node.big{outline:2px solid var(--info-fg); outline-offset:-1px;}
+  .node.human{border-style:dashed;}
+  .badge{flex:none; width:42px; height:42px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-weight:600; font-size:13px; margin-top:1px;}
+  .badge.info{background:var(--info-bg); color:var(--info-fg);}
+  .badge.ok{background:var(--ok-bg); color:var(--ok-fg);}
+  .badge.human{background:var(--surface2); color:var(--muted); border:1px dashed var(--border);}
+  .node .title{font-weight:600; font-size:15px;}
+  .node .desc{font-size:13.5px; color:var(--text); margin:.2rem 0 .25rem; line-height:1.55;}
+  .node .sub{font-size:12px; color:var(--hint);}
+  .hand{font-size:11px; font-weight:600; padding:.08rem .45rem; border-radius:999px; background:var(--surface2); color:var(--muted); border:1px dashed var(--border); margin-left:.5rem; white-space:nowrap;}
+  .gate{margin:.05rem 0 .05rem 1.3rem; font-size:13px;}
+  .gate span{background:var(--warn-bg); color:var(--warn-fg); padding:.2rem .6rem; border-radius:999px;}
+  .loopback{margin:.4rem 0 0; font-size:13px; color:var(--ok-fg); display:flex; align-items:center; gap:.4rem; padding:.4rem .7rem; border:1px dashed var(--ok-fg); border-radius:var(--radius);}
+  .bridge{display:flex; align-items:center; gap:.6rem; justify-content:center; color:var(--muted); font-size:14px; margin:.2rem 0 1rem;}
+  .cards{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:.75rem; margin-top:.5rem;}
+  .card{border:1px solid var(--border); border-radius:var(--radius); padding:1rem; background:var(--surface);}
+  .card h4{margin:0 0 .4rem; font-size:15px; font-weight:600;}
+  .card p{font-size:14px; color:var(--muted); margin:0;}
+  .kv{display:grid; grid-template-columns:auto 1fr; gap:.3rem 1rem; font-size:14px;}
+  .kv dt{color:var(--muted);} .kv dd{margin:0;}
+  ul{margin:.4rem 0; padding-left:1.3rem;} li{margin:.3rem 0;}
+  hr{border:none; border-top:1px solid var(--border); margin:2rem 0;}
+  .foot{margin-top:2.5rem; color:var(--hint); font-size:13px;}
+  .note{background:var(--surface2); border:1px solid var(--border); border-radius:var(--radius); padding:.8rem 1rem; font-size:14px; color:var(--muted); margin:.6rem 0;}
+  .tag{font-size:11px; font-weight:600; padding:.1rem .45rem; border-radius:999px; background:var(--co-bg); color:var(--co-fg); margin-left:.4rem; vertical-align:middle;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>Webtoon Prompt &amp; Reference Pipeline</h1>
+  <p class="lede">Workflow ผ่าน Claude Code ที่คิดเรื่อง + <strong>เขียน prompt ละเอียดให้ทุกภาพ</strong> เพื่อให้คุณก็อปไป gen กับ AI ตัวอื่นเอง แล้ววาด webtoon เอง — ทำหลายตอนต่อเนื่อง ตัวละคร/สถานที่/พล็อต consistent ตลอดซีรีส์</p>
+  <p class="meta">Design doc · 2026-06-20 · ไม่ใช้ API (ประหยัด) · 2 workflow: Series Setup (ครั้งเดียว) + Episode Loop (ทุกตอน)</p>
+
+  <h2><span class="n">1</span> ภาพรวม &amp; การตัดสินใจหลัก</h2>
+  <dl class="kv">
+    <dt>บทบาท Claude</dt><dd>คิดเรื่อง + เขียน <strong>prompt ภาพละเอียด</strong> ทุกชิ้น (ไม่ gen ภาพเอง)</dd>
+    <dt>การ gen ภาพ</dt><dd><strong>คุณก็อป prompt ไป gen กับ AI ตัวอื่น</strong> ที่มีอยู่ — ไม่เรียก API ไม่มีค่าใช้จ่ายฝั่ง workflow</dd>
+    <dt>ใครวาด + ลงสี</dt><dd>คุณทำเองทั้งหมด — workflow เตรียม prompt + วัตถุดิบ + คู่มือให้</dd>
+    <dt>Idea stage</dt><dd>Claude คิดเอง <strong>ลึกมาก</strong> + เขียน <strong>canonical prompt ที่ล็อกไว้</strong> เพื่อ regenerate ฉาก/สถานที่เดิมได้เหมือนเดิมทุกครั้ง</dd>
+    <dt>เนื้อเรื่อง</dt><dd>Setup ได้ <strong>full series outline</strong> (synopsis ต่อตอน + arc + ปลายทาง) → Episode Loop ขยายแต่ละตอนให้ละเอียด</dd>
+    <dt>ตัวละคร</dt><dd>profile ละเอียดแบบ <strong>living document</strong> + <strong>relationship graph</strong> ที่อัปเดตตัวเองทุกตอน (render เป็น SVG)</dd>
+    <dt>สถานที่</dt><dd>location bible — แต่ละที่/ห้องมี profile + canonical prompt + ภาพ ref (ที่คุณ gen วางไว้)</dd>
+    <dt>หลายตอน</dt><dd>Series Setup ครั้งเดียว → Episode Loop วนทีละตอน ใช้คลังกลาง + continuity ร่วมกัน</dd>
+    <dt>ผลลัพธ์ต่อตอน</dt><dd>ชุด prompt ทุกชิ้น + reference pack (ภาพที่คุณ gen) + <code>storyboard.pdf</code></dd>
+  </dl>
+
+  <h2><span class="n">2</span> สองกิ่ง: ราก = คลังกลางที่มีชีวิต</h2>
+  <p>ราก = <strong>series bible</strong> (profile ตัวละคร/สถานที่ + relationship graph + continuity) สร้างครั้งเดียว แล้วทุกตอนดึงไปใช้และ <strong>เขียนกลับให้มันโตขึ้นเรื่อยๆ</strong></p>
+
+  <div class="legend">
+    <span class="chip info">Claude — คิด/เขียน + เขียน prompt ภาพ</span>
+    <span class="chip warn">Gate — คุณรีวิว/อนุมัติ</span>
+    <span class="chip human">คุณ — gen ภาพจาก prompt / วาด / ลงสี</span>
+    <span class="chip ok">Scripts — ประกอบเอกสาร (PDF, graph SVG)</span>
+  </div>
+
+  <div class="wf">
+    <div class="hd"><span class="pill once">รันครั้งเดียว</span><h3>Workflow 1 — Series Setup (idea ลึก)</h3></div>
+    <div class="flow" id="flow-setup"></div>
+    <div class="note" style="margin-top:.9rem;">ผลลัพธ์: <code>series/&lt;slug&gt;/</code> = series bible + <strong>full series outline</strong> + prompt asset หลัก + profile ตัวละคร/สถานที่ + relationship graph เริ่มต้น</div>
+  </div>
+
+  <div class="bridge">↓ ใช้คลังกลาง + continuity + relationship graph เป็น input ↓</div>
+
+  <div class="wf">
+    <div class="hd"><span class="pill loop">ทำซ้ำทุกตอน</span><h3>Workflow 2 — Episode Loop</h3></div>
+    <div class="flow" id="flow-ep"></div>
+    <div class="loopback">↺ จบตอน → อัปเดต profile + relationship graph + continuity แล้ววนกลับ B0 ตอนถัดไป</div>
+  </div>
+
+  <h2><span class="n">3</span> Stage โดยละเอียด</h2>
+
+  <h3>Workflow 1 — Series Setup</h3>
+  <ul>
+    <li><strong>A0 Series concept</strong> <span class="tag">คิดลึก</span> — Claude ขยาย seed เอง: logline, แนว, ธีม, โทน, กลุ่มเป้าหมาย, โครงซีซัน/ปลายทาง 🔍</li>
+    <li><strong>A1 World &amp; lore bible</strong> — ฉากโลก, กติกา, ฝ่าย, ไทม์ไลน์ 🔍</li>
+    <li><strong>A2 Series story outline</strong> <span class="tag">คิดลึก</span> — Claude เขียนโครงเรื่องทั้งซีรีส์แบบตอนต่อตอน (synopsis ย่อต่อตอน + arc + ปลายทาง) เป็นต้นทางให้ทุกตอนใน loop ขยาย 🔍</li>
+    <li><strong>A3 Character profiles + relationship graph</strong> — profile ละเอียดต่อตัว + กราฟความสัมพันธ์เริ่มต้น (อิงจาก outline) 🔍</li>
+    <li><strong>A4 Location bible + canonical prompt</strong> <span class="tag">ล็อก prompt</span> — Claude เขียน profile ละเอียด + canonical prompt ของแต่ละสถานที่/ห้องที่เรื่องต้องใช้ → คุณ gen ภาพ ref วางกลับ ไว้ใช้ regenerate ฉากเดิม 🔍</li>
+    <li><strong>A5 Style &amp; mood board</strong> — Claude เขียน style prompt + คุณ gen ตัวอย่าง → <em>ล็อกสไตล์กลาง</em> 🔍</li>
+    <li><strong>A6 Cast reference sheets</strong> — Claude เขียน prompt turnaround + ชีตสีหน้าต่อตัว → คุณ gen (ลอง 1 ตัว → approve → ที่เหลือ) → <em>ล็อกหน้าตัวละคร</em> 🔍</li>
+    <li><strong>A7 Recurring outfits / props</strong> — Claude เขียน prompt เสื้อผ้า/สิ่งของที่ใช้ซ้ำ → คุณ gen 🔍</li>
+  </ul>
+
+  <h3>Workflow 2 — Episode Loop (ตาม production flow ที่ต้องการ)</h3>
+  <ul>
+    <li><strong>B0 Load &amp; plan</strong> — Claude อ่าน continuity + relationship graph + bible → วาง beat ของตอนให้ต่อเนื่อง 🔍</li>
+    <li><strong>B1 Episode story &amp; plot</strong> — synopsis + arc ของตอน 🔍</li>
+    <li><strong>B2 Fishbone storyboard (ก้างปลา)</strong> — Claude วาง beat→panel + บทพูดคร่าวๆ + เขียน prompt สเก็ตช์หยาบ (เส้นหวัดๆ <strong>แบบรูปที่ 2</strong>) → คุณ gen/ร่าง ล็อกการไหลของช่อง 🔍</li>
+    <li><strong>B3 Panel breakdown</strong> — ขยายก้างปลา → ต่อ panel: สถานที่(อ้าง bible), ตัวละคร, แอ็กชัน, มุมกล้อง, บทพูดสุดท้าย 🔍</li>
+    <li><strong>B4 New assets</strong> — ตัวละคร/ชุด/สถานที่ใหม่ → Claude เขียน prompt + เขียนเข้า bible → คุณ gen 🔍</li>
+    <li><strong>B5 โครงร่าง 3D</strong> — Claude เขียน prompt ฟิกเกอร์ท่าทางเชิง 3D (โทนน้ำเงิน/เกรย์ ในฉากตาม perspective <strong>แบบรูปที่ 1</strong>) → คุณ gen เป็นเลเยอร์รองวาด (sample → approve → ที่เหลือ) 🔍</li>
+    <li><strong>B6 ฉากหลัง (backgrounds)</strong> — Claude เขียน prompt ต่อฉากจาก canonical prompt ของสถานที่ → คุณ gen 🔍</li>
+    <li><strong>B7 เสื้อผ้า / สิ่งของ reference</strong> — Claude เขียน prompt → คุณ gen 🔍</li>
+    <li><strong>B8 Assemble</strong> — scripts รวม prompt + ภาพที่คุณ gen + script → reference pack + <code>storyboard.pdf</code> (ต่อ panel: โครงร่าง + ฉากหลัง + ref + บทพูด)</li>
+    <li><strong>B9 นักวาดวาดเอง</strong> <span class="tag">คุณ</span> — วาด line/ตัวละครทับโครงร่าง 3D + ฉากหลัง</li>
+    <li><strong>B10 ลงสี</strong> <span class="tag">คุณ</span> — ลงสี/แสงเงา</li>
+    <li><strong>B11 Update</strong> — เขียนกลับ character profiles + relationship graph + continuity → พร้อมตอนถัดไป</li>
+  </ul>
+
+  <h2><span class="n">4</span> ฟีเจอร์เด่น 2 อย่าง</h2>
+
+  <h3>ก. ตัวละคร = living profile + relationship graph</h3>
+  <p>แต่ละตัวมีไฟล์ profile ที่อัปเดตทุกตอน + กราฟความสัมพันธ์ (node = ตัวละคร, edge = ความสัมพันธ์ + สถานะ + ความเข้ม) ที่เปลี่ยนตามเหตุการณ์ เก็บเป็น JSON แล้ว <strong>render ออกเป็น SVG</strong> (snapshot ต่อตอน)</p>
+<pre><code>// series/&lt;slug&gt;/characters/relationships.json
+{
+  "nodes": ["mira", "ken", "prof_arin"],
+  "edges": [
+    {"from":"mira","to":"ken","type":"rival→friend","status":"warming","since_ep":3},
+    {"from":"mira","to":"prof_arin","type":"mentor","status":"trust","since_ep":1}
+  ],
+  "history": [{"ep":3,"change":"mira & ken: rival → friend หลังเหตุการณ์ห้องสมุด"}]
+}</code></pre>
+  <p class="meta" style="margin-top:1rem;">ตัวอย่างภาพ SVG ที่ <code>graph_render.py</code> สร้างจากกราฟด้านบน:</p>
+  <div style="border:1px solid var(--border); border-radius:var(--radius); padding:1rem; background:var(--surface);">
+  <svg viewBox="0 0 600 250" width="100%" role="img" aria-label="ตัวอย่าง relationship graph">
+    <line x1="150" y1="90" x2="450" y2="90" stroke="var(--muted)" stroke-width="2"/>
+    <line x1="174" y1="118" x2="276" y2="170" stroke="var(--muted)" stroke-width="2"/>
+    <rect x="232" y="74" width="136" height="24" rx="12" fill="var(--surface)"/>
+    <text x="300" y="91" text-anchor="middle" font-size="13" fill="var(--text)">rival → friend</text>
+    <rect x="186" y="131" width="76" height="22" rx="11" fill="var(--surface)"/>
+    <text x="224" y="147" text-anchor="middle" font-size="13" fill="var(--text)">mentor</text>
+    <circle cx="150" cy="90" r="38" fill="var(--info-bg)" stroke="var(--info-fg)" stroke-width="2"/>
+    <text x="150" y="95" text-anchor="middle" font-size="14" font-weight="600" fill="var(--info-fg)">mira</text>
+    <circle cx="450" cy="90" r="38" fill="var(--info-bg)" stroke="var(--info-fg)" stroke-width="2"/>
+    <text x="450" y="95" text-anchor="middle" font-size="14" font-weight="600" fill="var(--info-fg)">ken</text>
+    <circle cx="300" cy="195" r="40" fill="var(--pur-bg)" stroke="var(--pur-fg)" stroke-width="2"/>
+    <text x="300" y="200" text-anchor="middle" font-size="13" font-weight="600" fill="var(--pur-fg)">prof_arin</text>
+  </svg>
+  </div>
+
+  <h3>ข. สถานที่ reproducible — canonical prompt</h3>
+  <p>กลับไปฉาก/ห้องเดิมแล้วได้ detail เดิม ด้วย profile + canonical prompt ที่ล็อกไว้ + ภาพ ref ที่คุณ gen เก็บไว้ (ไม่มี API จึงคุม consistency ด้วย "prompt ล็อก" + "โน้ตให้แนบภาพ ref เข้าเครื่อง gen ของคุณ" ถ้าเครื่องรองรับ img ref/img2img)</p>
+<pre><code>// series/&lt;slug&gt;/locations/uni_library.md
+ชื่อ: ห้องสมุดกลาง มหาวิทยาลัย
+canonical_prompt: "vast 3-floor university library, warm oak shelves,
+  green banker lamps, tall arched windows, second-floor balcony, ..."
+ref_images: [refs/locations/uni_library_wide.png, ..._desk.png]   # คุณ gen แล้ววางไว้
+รายละเอียดล็อก: ผนังอิฐแดง, นาฬิกาเหนือประตูใหญ่, โต๊ะไม้ 12 ตัว ...</code></pre>
+
+  <h2><span class="n">5</span> เทคนิคสนับสนุน</h2>
+  <div class="cards">
+    <div class="card"><h4>Consistency ข้ามตอน</h4><p>ไม่มี API แนบ ref อัตโนมัติ → คุมด้วย canonical prompt ที่ละเอียด+ล็อก + style suffix ตายตัว + โน้ตให้คุณแนบภาพ ref เข้าเครื่อง gen เอง</p></div>
+    <div class="card"><h4>Continuity เนื้อเรื่อง</h4><p>profile + relationship graph + <code>continuity.md</code> เขียนกลับทุกจบตอน → ตอนใหม่อ้างอิงได้ ไม่หลุด</p></div>
+    <div class="card"><h4>ไม่มีค่า API</h4><p>Claude ส่งออกเป็น prompt อย่างเดียว ไม่เรียกโมเดล → ไม่มีค่า gen ฝั่ง workflow คุณเลือก gen ด้วยเครื่องมือไหนก็ได้</p></div>
+    <div class="card"><h4>Subagent (option)</h4><p>เขียน prompt หลาย panel พร้อมกันด้วย subagent เมื่อตอนยาว ให้เร็วขึ้น</p></div>
+  </div>
+
+  <h2><span class="n">6</span> โครงสร้างโฟลเดอร์</h2>
+<pre><code>webtoon/
+├── CLAUDE.md  config.json          # ไม่มี .env / ไม่ต้องมี API key
+├── scripts/{graph_render.py, storyboard_pdf.py, sheet.py, lib/}   # ไม่มี gen_image.py
+├── assets/fonts/                   # Noto Sans Thai (สำหรับ PDF)
+└── series/&lt;series-slug&gt;/            ← ราก / คลังกลางที่มีชีวิต
+    ├── 00_concept.md  world.md  series_outline.md  style.md
+    ├── characters/
+    │   ├── &lt;char&gt;.md            # living profile (อัปเดตทุกตอน)
+    │   ├── relationships.json   # relationship graph (โตขึ้นเรื่อยๆ)
+    │   └── relationships.svg    # กราฟ render ล่าสุด
+    ├── locations/
+    │   └── &lt;place&gt;.md           # profile + canonical prompt + ref
+    ├── continuity.md  episodes.md
+    ├── refs/{style/, characters/, outfits/, locations/, props/}   # ภาพที่คุณ gen วางไว้
+    └── episodes/ep01/
+        ├── 01_story.md  03_script.md
+        ├── 02_fishbone/         # &lt;panel&gt;.prompt.md + สเก็ตช์ (คุณ gen/ร่าง)
+        ├── layouts3d/           # &lt;panel&gt;.prompt.md + ภาพ 3D (คุณ gen) — แบบรูป 1
+        ├── backgrounds/         # &lt;scene&gt;.prompt.md + ภาพ (คุณ gen)
+        ├── refs/                # prompt + ภาพ เสื้อผ้า/สิ่งของ
+        ├── prompts.md           # รวม prompt ทั้งตอน ก็อปง่าย
+        ├── relationships.svg    # snapshot กราฟ ณ ตอนนี้
+        └── output/
+            ├── reference_pack/  storyboard.pdf   ← scripts ประกอบให้
+            └── art/  colored/   ← คุณวาด/ลงสีเอง</code></pre>
+  <p class="note">convention: ทุก asset มีไฟล์ <code>&lt;name&gt;.prompt.md</code> (prompt ก็อปไป gen) คู่กับภาพที่คุณ gen แล้ววางกลับ เช่น <code>panel_003.prompt.md</code> + <code>panel_003.png</code></p>
+
+  <h2><span class="n">7</span> Tech stack &amp; defaults</h2>
+  <ul>
+    <li><strong>ไม่ต้องมี API key</strong> — ภาพ gen ด้วยเครื่องมือของคุณเอง (Midjourney / Stable Diffusion / Gemini / ฯลฯ)</li>
+    <li>Python 3.14 + Pillow 12.2 (มีแล้ว) — ประกอบ storyboard PDF, contact sheet · <code>graph_render.py</code> สร้าง relationship graph เป็น <strong>SVG</strong></li>
+    <li>prompt เป็น plain markdown ก็อปวางได้เลย · 2 skill/runbook: <code>series-setup</code> + <code>episode</code></li>
+    <li>ขนาด/สัดส่วนภาพระบุไว้ใน prompt + <code>config.json</code> · ภาษาไทย</li>
+  </ul>
+
+  <hr>
+  <p class="foot">เอกสารนี้คือ design ฐานสำหรับเขียน implementation plan — หากอนุมัติ จะเข้าสู่ writing-plans</p>
+
+</div>
+<script>
+  var setup = [
+    {id:"A0", cat:"info", title:"Series concept (คิดลึก)", desc:"Claude คิดแก่นเรื่องทั้งหมดจาก seed ของคุณ — logline, แนว/ธีม, โทน, กลุ่มเป้าหมาย และปลายทางของซีรีส์ เป็นรากความคิดที่ทุกตอนยึดถือ", sub:"Claude · 00_concept.md", gate:"Gate · รีวิว concept"},
+    {id:"A1", cat:"info", title:"World & lore bible", desc:"สร้างโลกของเรื่อง — สถานที่ใหญ่, กติกา/ระบบ, ฝ่าย/องค์กร, ไทม์ไลน์ ให้เรื่องมีฐานสมเหตุสมผลและขยายต่อได้", sub:"Claude · world.md", gate:"Gate"},
+    {id:"A2", cat:"info", title:"Series story outline (คิดลึก)", desc:"Claude เขียนโครงเรื่องทั้งซีรีส์แบบตอนต่อตอน — synopsis ย่อต่อตอน + arc รวม + ปลายทาง เป็นต้นทางให้ทุกตอนใน loop ขยายต่อ (เห็นทั้งเรื่องระดับ outline ตั้งแต่ Setup)", sub:"Claude · series_outline.md", gate:"Gate · รีวิวโครงเรื่อง", big:true},
+    {id:"A3", cat:"info", title:"Character profiles + relationship graph", desc:"เขียน profile ละเอียดต่อตัว (หน้าตา/นิสัย/เสียง/ปูมหลัง/เป้าหมาย/arc) + สร้างกราฟความสัมพันธ์เริ่มต้น โดยอิงจาก series outline", sub:"Claude · characters/", gate:"Gate"},
+    {id:"A4", cat:"info", hand:true, title:"Location bible + canonical prompt", desc:"Claude เขียน profile ละเอียด + canonical prompt ของแต่ละสถานที่/ห้องที่เรื่องต้องใช้ เพื่อให้ gen ฉากเดิมได้ detail เหมือนเดิมทุกครั้ง", sub:"Claude · locations/  →  คุณ gen ภาพ ref วางกลับ", gate:"Gate · ล็อกสถานที่"},
+    {id:"A5", cat:"info", hand:true, title:"Style & mood board", desc:"Claude เขียน style prompt กำหนดสไตล์ภาพรวม (เส้น/สี/โทน/อิทธิพล) แล้วคุณ gen ตัวอย่างเพื่อ 'ล็อกลุค' ที่ทุก prompt ต่อจากนี้อ้างอิง", sub:"Claude · style.md  →  คุณ gen ตัวอย่าง", gate:"Gate · ล็อกสไตล์"},
+    {id:"A6", cat:"info", hand:true, title:"Cast reference sheets", desc:"Claude เขียน prompt turnaround หลายมุม + ชุดสีหน้า/อารมณ์ ต่อตัว → คุณ gen (ลอง 1 ตัวก่อน อนุมัติ แล้วค่อย gen ที่เหลือ)", sub:"Claude · prompts  →  คุณ gen · refs/characters/", gate:"Gate · ล็อกหน้าตัวละคร", big:true},
+    {id:"A7", cat:"info", hand:true, title:"Recurring outfits / props", desc:"Claude เขียน prompt เสื้อผ้า/สิ่งของที่ใช้ซ้ำในซีรีส์ → คุณ gen แล้วเก็บเข้าคลังกลางไว้ใช้ทุกตอน", sub:"Claude · prompts  →  คุณ gen · refs/", gate:"Gate"}
+  ];
+  var ep = [
+    {id:"B0", cat:"info", title:"Load & plan ตอน", desc:"Claude อ่าน continuity + relationship graph + bible เพื่อรู้ว่าเรื่องดำเนินมาถึงไหน แล้ววางว่าตอนนี้จะเล่าอะไรให้ต่อเนื่อง", sub:"Claude · อ่าน continuity + graph + bible", gate:"Gate"},
+    {id:"B1", cat:"info", title:"Episode story & plot", desc:"เขียนเรื่องย่อ + arc ของตอนนี้ ให้สอดคล้องกับโครงซีซันและสถานะตัวละครล่าสุด", sub:"Claude · 01_story.md", gate:"Gate"},
+    {id:"B2", cat:"info", hand:true, title:"Fishbone storyboard (ก้างปลา)", desc:"Claude วางลำดับ beat→panel + บทพูดคร่าวๆ + เขียน prompt สเก็ตช์หยาบมาก (เส้นหวัดๆ แบบรูปที่ 2) → คุณ gen หรือร่างเอง เพื่อล็อกองค์ประกอบและการไหลของช่องก่อน", sub:"Claude · 02_fishbone/  →  คุณ gen/ร่าง", gate:"Gate · รีวิวการไหล/องค์ประกอบ"},
+    {id:"B3", cat:"info", title:"Panel breakdown (ละเอียด)", desc:"ขยายก้างปลาที่ approve แล้วเป็นรายละเอียดทีละ panel — สถานที่ (อ้าง bible), ตัวละครในเฟรม, แอ็กชัน, มุมกล้อง, บทพูดสุดท้าย เป็นข้อมูลที่ใช้เขียน prompt ต่อ", sub:"Claude · 03_script.md", gate:"Gate"},
+    {id:"B4", cat:"info", hand:true, title:"New assets ของตอน", desc:"ถ้ามีตัวละคร/ชุด/สถานที่ใหม่ในตอนนี้ → Claude เขียน prompt + บันทึกเข้า bible (สถานที่ใหม่ได้ canonical prompt) → คุณ gen", sub:"Claude · เขียนเข้า bible  →  คุณ gen", gate:"Gate"},
+    {id:"B5", cat:"info", hand:true, title:"โครงร่าง 3D", desc:"Claude เขียน prompt ฟิกเกอร์ท่าทางเชิง 3D (โทนน้ำเงิน/เกรย์ จัดท่าในฉากตาม perspective แบบรูปที่ 1) → คุณ gen เป็นเลเยอร์รองวาดทับ (sample → approve → ที่เหลือ)", sub:"Claude · prompts  →  คุณ gen · layouts3d/", gate:"Gate · รีวิวโครงร่าง", big:true},
+    {id:"B6", cat:"info", hand:true, title:"ฉากหลัง (backgrounds)", desc:"Claude เขียน prompt ต่อฉาก โดยอ้าง canonical prompt ของสถานที่จาก bible → คุณ gen ให้ฉากเดิมหน้าตาเหมือนเดิม", sub:"Claude · prompts  →  คุณ gen · backgrounds/", gate:"Gate"},
+    {id:"B7", cat:"info", hand:true, title:"เสื้อผ้า / สิ่งของ reference", desc:"Claude เขียน prompt เสื้อผ้า/พร็อพที่ใช้เฉพาะในตอนนี้ → คุณ gen ไว้ให้วาดอ้างอิง", sub:"Claude · prompts  →  คุณ gen · refs/", gate:"Gate"},
+    {id:"B8", cat:"ok", title:"Assemble reference pack + storyboard PDF", desc:"scripts รวม prompt + ภาพที่คุณ gen + script เป็นชุด: reference pack จัดหมวด + storyboard.pdf (ต่อ panel มีโครงร่าง 3D + ฉากหลัง + ref + บทพูด) เป็นคู่มือวาด", sub:"scripts · output/", gate:null},
+    {id:"B9", cat:"human", title:"นักวาดวาดเอง", desc:"คุณวาดเส้น/ตัวละครทับโครงร่าง 3D + ฉากหลัง ตามคู่มือ storyboard", sub:"คุณ · วาดทับโครงร่าง 3D + ฉากหลัง", gate:null},
+    {id:"B10", cat:"human", title:"ลงสี", desc:"คุณลงสี แสงเงา และเก็บรายละเอียดให้เป็นหน้า webtoon สมบูรณ์", sub:"คุณ · สี/แสงเงา", gate:null},
+    {id:"B11", cat:"info", title:"Update profile + graph + continuity", desc:"เขียนกลับสิ่งที่เกิดในตอนนี้เข้า character profile + relationship graph + continuity ให้ series bible โตขึ้น พร้อมตอนถัดไป", sub:"เขียนกลับ series bible", gate:null}
+  ];
+  function render(list, elId){
+    var root = document.getElementById(elId);
+    list.forEach(function(s){
+      var n = document.createElement("div");
+      n.className = "node" + (s.big ? " big" : "") + (s.cat==="human" ? " human" : "");
+      var handTag = s.hand ? '<span class="hand">→ คุณ gen เอง</span>' : '';
+      n.innerHTML = '<div class="badge '+s.cat+'">'+s.id+'</div>'+
+        '<div><div class="title">'+s.title+handTag+'</div><div class="desc">'+s.desc+'</div><div class="sub">'+s.sub+'</div></div>';
+      root.appendChild(n);
+      if(s.gate){
+        var g = document.createElement("div");
+        g.className = "gate";
+        g.innerHTML = '↓ <span>🔍 '+s.gate+'</span>';
+        root.appendChild(g);
+      }
+    });
+  }
+  render(setup, "flow-setup");
+  render(ep, "flow-ep");
+</script>
+</body>
+</html>
