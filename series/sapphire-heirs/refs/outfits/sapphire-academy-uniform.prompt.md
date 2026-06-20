@@ -1,0 +1,4 @@
+Reference study of a House Sapphire academy uniform, presented as a clean costume reference sheet on a plain neutral light-grey background. An elegant blue-and-silver romance-fantasy academy dress: a fitted bodice in deep sapphire blue with crisp silver piping, a pleated skirt, a high silver-trimmed collar, and a refined silver-buttoned jacket. The House Sapphire crest (a faceted blue gem emblem) is embroidered over the left breast. Delicate silver braid detailing on the cuffs and hem, soft ribbon tie at the collar. Worn by a slim teenage girl. Show the same uniform from the front and from the back, full-length, standing in a neutral pose, plus a small inset close-up of the crest and collar detail. Consistent proportions, refined, school-elegant.
+
+style: consistent webtoon manhwa art style, clean crisp line art, soft cel shading, jewel-tone palette, cinematic soft lighting, high detail
+attach refs: Sapphire character reference

@@ -1,0 +1,4 @@
+Reference study of the House Obsidian signature coat, presented as a clean costume reference sheet on a plain neutral light-grey background. A high-collared long black coat with a faint violet sheen across the fabric, structured shoulders, and dark silver trim along the collar, lapels, and cuffs. Slightly gothic-aristocratic tailoring: a fitted silhouette, asymmetric closure with dark silver buttons, subtle violet etched detailing near the hem. The House Obsidian emblem (a faceted black-violet gem sigil) marks the collar. Worn by a tall, lean young man. Show the coat from the front and from the back, full-length, in a neutral standing pose, plus a small inset close-up of the collar emblem and the violet sheen of the fabric. Elegant, dark, refined.
+
+style: consistent webtoon manhwa art style, clean crisp line art, soft cel shading, jewel-tone palette, cinematic soft lighting, high detail
+attach refs: Obsidian / Nil character reference

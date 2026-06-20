@@ -1,0 +1,4 @@
+Reference study of the Collector's calling card of the Hollow Circle, presented as a clean prop reference sheet on a plain neutral light-grey background. An elegant slim card of deep matte black stock with a faint dark-violet sheen, embossed at its center with a single hollow circle — an empty ring sigil — picked out in subtle gloss-black and the barest cold silver edge. The design is minimal, refined, and ominous, the kind of card left behind at a crime scene as a signature. Show the card from the front (flat), at a slight three-quarter angle to reveal the embossed depth and sheen of the hollow-ring sigil, and a small inset close-up of the empty-ring emblem detail. Cold, elegant, sinister.
+
+style: consistent webtoon manhwa art style, clean crisp line art, soft cel shading, jewel-tone palette, cinematic soft lighting, high detail
+attach refs: none

@@ -1,0 +1,4 @@
+Reference study of Sapphire's "drawing gloves", presented as a clean prop reference sheet on a plain neutral light-grey background. A pair of thin, close-fitting pale gloves with delicate silver trim along the cuffs and seams. A small faceted sapphire gem is set into the back of each hand, glinting blue. A subtle blue magic glow emanates softly from the fingertips, with faint luminous threads of light curling off them. Show several views: both gloves laid out flat (palm and back), a worn three-quarter hand pose with fingers slightly spread to show the fingertip glow, and a small inset close-up of the sapphire gem set into the glove's back. Elegant, magical, refined.
+
+style: consistent webtoon manhwa art style, clean crisp line art, soft cel shading, jewel-tone palette, cinematic soft lighting, high detail
+attach refs: Sapphire character reference

@@ -1,0 +1,4 @@
+Reference study of the drawn orb — the dark glass sphere Sapphire pulls out of a person when she uses the Draw — presented as a clean prop reference sheet on a plain neutral light-grey background. A small smoky black-violet crystalline orb, semi-transparent like dark glass, with a faint trapped glow swirling deep inside it. Luminous blue threads of magic trail and curl away from its surface. Show several presentations: the orb floating freely with its trailing blue threads, the orb cradled in a silver-trimmed gloved hand, and a small inset close-up of the smoky crystalline interior and trapped inner glow. Ominous yet beautiful, luminous, jewel-like.
+
+style: consistent webtoon manhwa art style, clean crisp line art, soft cel shading, jewel-tone palette, cinematic soft lighting, high detail
+attach refs: drawing-gloves reference (for the gloved hand)

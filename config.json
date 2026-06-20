@@ -1,8 +1,8 @@
 {
-  "series_slug": "demo",
+  "series_slug": "sapphire-heirs",
   "language": { "narrative": "th", "prompt": "en" },
   "image_defaults": { "panel": "1024x1536", "sheet": "1024x1024" },
-  "style_suffix": "consistent webtoon art style, clean line art, soft cel shading",
+  "style_suffix": "consistent webtoon manhwa art style, clean crisp line art, soft cel shading, jewel-tone palette, cinematic soft lighting, romance-fantasy court setting, high detail, vertical webtoon panel composition",
   "fonts": { "thai": "assets/fonts/NotoSansThai-Regular.ttf" },
   "paths": { "series_root": "series" }
 }

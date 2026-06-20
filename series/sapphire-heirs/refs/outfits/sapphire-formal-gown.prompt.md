@@ -1,0 +1,4 @@
+Reference study of a House Sapphire formal ball gown, presented as a clean costume reference sheet on a plain neutral light-grey background. A deep sapphire-blue and silver noble gown for grand court events: a fitted off-shoulder bodice in rich sapphire satin with intricate silver gem embroidery scattered like constellations, a sweeping floor-length skirt with layered organza in graduating blues, and a delicate silver-thread trim along the neckline. Subtle faceted blue gemstones set into the bodice catch the light. Elegant matching silver-and-sapphire accents. Show the full-length gown from the front, with a partial back/three-quarter view to reveal the train and back lacing, plus a small inset close-up of the gem embroidery texture. Romantic, regal, refined.
+
+style: consistent webtoon manhwa art style, clean crisp line art, soft cel shading, jewel-tone palette, cinematic soft lighting, high detail
+attach refs: Sapphire character reference

@@ -1,0 +1,4 @@
+Reference study of Nil's antique handheld lantern, presented as a clean prop reference sheet on a plain neutral light-grey background. An ornate dark-metal lantern with an aged blackened-iron and dark-silver frame, intricate scrollwork, and small glass panes that glow with a soft warm amber light from within. Faint violet etching traces the metalwork and the cap. A sturdy curved carrying handle on top. The lantern is the hero's constant companion prop, well-worn but elegant. Show several angles: a front three-quarter view, a side profile, a top-down view of the handle and cap, and a small inset close-up of the warm-glow glass panes and violet etching detail. Warm light spilling softly outward.
+
+style: consistent webtoon manhwa art style, clean crisp line art, soft cel shading, jewel-tone palette, cinematic soft lighting, high detail
+attach refs: none

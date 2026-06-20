@@ -1,0 +1,4 @@
+a grid of head-and-shoulders facial expression studies of the same character — neutral, happy/smiling, angry, sad, surprised, embarrassed/blushing, and one signature expression — plain background, expression reference sheet, Sapphire (heroine), 17yo girl, fair rosy skin, long wavy waist-length deep sapphire-blue hair half-up with a silver hairpin, large bright sapphire-blue eyes, small beauty mark under left eye, gentle determined expression, slim, House Sapphire blue-and-silver academy uniform, thin silver-trimmed drawing gloves with a sapphire gem on back of hand
+
+style: consistent webtoon manhwa art style, clean crisp line art, soft cel shading, jewel-tone palette, cinematic soft lighting, romance-fantasy court setting, high detail
+attach refs: (none yet — this is the first reference sheet for this character)
