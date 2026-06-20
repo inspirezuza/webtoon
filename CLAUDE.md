@@ -1,0 +1,29 @@
+# Webtoon Prompt & Reference Pipeline
+
+This project helps create a multi-episode webtoon. Claude writes the story and **English image prompts**; the user generates images with their own AI tool and draws/colors by hand. **No image API is ever called.**
+
+## How to use
+
+- New series (run once): invoke the `series-setup` skill (stages A0–A7).
+- Each episode (repeat): invoke the `episode` skill (stages B0–B11).
+
+## Conventions
+
+- Image prompts: **English**, saved as `<name>.prompt.md`, always end with the series `style_suffix`.
+- Story / dialogue / bibles: **Thai**.
+- Series data lives in `series/<slug>/`; it is a living bible updated every episode (profiles, `relationships.json`, `continuity.md`).
+- Structured per-episode panel data is `panels.json`; `03_script.md` is its human-readable twin.
+
+## Scripts (run from repo root)
+
+- `python -m scripts.new_series <slug>` — scaffold a series
+- `python -m scripts.new_episode <N> --slug <slug>` — scaffold an episode
+- `python -m scripts.graph_render <relationships.json> [-o out.svg]` — relationship graph → SVG
+- `python -m scripts.collect_prompts <episode_dir>` — gather `*.prompt.md` → `prompts.md`
+- `python -m scripts.sheet <out.png> <img...> [--cols N]` — contact sheet
+- `python -m scripts.storyboard_pdf <episode_dir>` — build `output/storyboard.pdf`
+- `python -m scripts.fetch_fonts` — best-effort download of Noto Sans Thai (for PDF)
+
+## Tests
+
+`python -m pytest`
