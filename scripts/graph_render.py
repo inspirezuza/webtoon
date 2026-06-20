@@ -4,23 +4,31 @@ import math
 import sys
 from pathlib import Path
 
-CANVAS_W, CANVAS_H = 600, 520
-CX, CY, R = 300, 250, 170
 NODE_R = 44
+RING_GAP = 28
+MARGIN = 40
+BASE_R = 170
 
 
-def _node_positions(nodes):
-    pos = {}
+def _layout(nodes):
+    """Return (positions, canvas_w, canvas_h). The ring radius grows with the
+    node count so circles never overlap, no matter how large the cast."""
     n = len(nodes)
-    if n == 0:
-        return pos
-    if n == 1:
-        pos[nodes[0]] = (CX, CY)
-        return pos
+    if n <= 1:
+        size = round(2 * (NODE_R + MARGIN), 1)
+        c = size / 2
+        pos = {nodes[0]: (round(c, 1), round(c, 1))} if n == 1 else {}
+        return pos, size, size
+    # chord between adjacent nodes = 2*r*sin(pi/n); require >= 2*NODE_R + RING_GAP
+    min_r = (NODE_R + RING_GAP / 2) / math.sin(math.pi / n)
+    r = max(BASE_R, min_r)
+    size = round(2 * (r + NODE_R + MARGIN), 1)
+    c = size / 2
+    pos = {}
     for i, name in enumerate(nodes):
         angle = 2 * math.pi * i / n - math.pi / 2
-        pos[name] = (round(CX + R * math.cos(angle), 1), round(CY + R * math.sin(angle), 1))
-    return pos
+        pos[name] = (round(c + r * math.cos(angle), 1), round(c + r * math.sin(angle), 1))
+    return pos, size, size
 
 
 def _esc(s):
@@ -30,10 +38,10 @@ def _esc(s):
 def render_graph(data):
     nodes = data.get("nodes", [])
     edges = data.get("edges", [])
-    pos = _node_positions(nodes)
+    pos, w, h = _layout(nodes)
     out = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{CANVAS_W}" height="{CANVAS_H}" '
-        f'viewBox="0 0 {CANVAS_W} {CANVAS_H}" role="img">',
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" '
+        f'viewBox="0 0 {w} {h}" role="img">',
         '<rect width="100%" height="100%" fill="#ffffff"/>',
     ]
     for e in edges:
@@ -45,8 +53,9 @@ def render_graph(data):
         label = e.get("type", "")
         if a and b and label:
             mx, my = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
-            w = len(str(label)) * 7 + 14
-            out.append(f'<rect x="{mx - w / 2:.1f}" y="{my - 11:.1f}" width="{w:.1f}" height="22" rx="11" '
+            # generous per-char width so multi-byte (Thai/CJK) labels still fit
+            lw = max(44, len(str(label)) * 8.5 + 16)
+            out.append(f'<rect x="{mx - lw / 2:.1f}" y="{my - 11:.1f}" width="{lw:.1f}" height="22" rx="11" '
                        f'fill="#ffffff" stroke="#d3d1c7"/>')
             out.append(f'<text x="{mx:.1f}" y="{my + 4:.1f}" text-anchor="middle" '
                        f'font-family="sans-serif" font-size="12" fill="#2c2c2a">{_esc(label)}</text>')

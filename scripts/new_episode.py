@@ -23,15 +23,23 @@ def create_episode(ep, slug=None, root=".", config=None, templates_dir="template
         src = td / name
         return src.read_text(encoding="utf-8") if src.exists() else default
 
-    (edir / "01_story.md").write_text(tmpl("story.md", f"# {ep_name(ep)} story\n"), encoding="utf-8")
-    (edir / "03_script.md").write_text(tmpl("script.md", f"# {ep_name(ep)} script\n"), encoding="utf-8")
-    (edir / "panels.json").write_text("[]\n", encoding="utf-8")
-    (edir / "prompts.md").write_text(f"# Prompts — {ep_name(ep)}\n", encoding="utf-8")
+    def write_if_absent(path, content):
+        # never clobber existing work when re-running scaffold for the same episode
+        if not path.exists():
+            path.write_text(content, encoding="utf-8")
+
+    write_if_absent(edir / "01_story.md", tmpl("story.md", f"# {ep_name(ep)} story\n"))
+    write_if_absent(edir / "03_script.md", tmpl("script.md", f"# {ep_name(ep)} script\n"))
+    write_if_absent(edir / "panels.json", "[]\n")
+    write_if_absent(edir / "prompts.md", f"# Prompts — {ep_name(ep)}\n")
 
     idx = series_dir(config, slug, root) / "episodes.md"
-    entry = f"- {ep_name(ep)} — (synopsis: see series_outline.md)\n"
+    marker = f"- {ep_name(ep)} —"
+    entry = f"{marker} (synopsis: see series_outline.md)\n"
     if idx.exists():
-        idx.write_text(idx.read_text(encoding="utf-8") + entry, encoding="utf-8")
+        existing = idx.read_text(encoding="utf-8")
+        if marker not in existing:
+            idx.write_text(existing + entry, encoding="utf-8")
     return edir
 
 

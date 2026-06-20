@@ -1,5 +1,6 @@
 import json
-from scripts.graph_render import render_graph, main
+import math
+from scripts.graph_render import render_graph, main, _layout, NODE_R
 
 
 def test_render_graph_nodes_and_edges():
@@ -30,3 +31,24 @@ def test_main_writes_file(tmp_path):
     out = main([str(src)])
     assert out.exists()
     assert out.suffix == ".svg"
+
+
+def test_layout_scales_to_avoid_overlap_with_large_cast():
+    nodes = [f"c{i}" for i in range(16)]
+    pos, w, h = _layout(nodes)
+    pts = list(pos.values())
+    mind = min(
+        math.dist(pts[i], pts[j])
+        for i in range(len(pts))
+        for j in range(i + 1, len(pts))
+    )
+    # no two node circles may overlap
+    assert mind >= 2 * NODE_R
+    # canvas must have grown beyond the old fixed 600x520
+    assert w > 600 and h > 520
+
+
+def test_render_graph_large_cast_has_all_circles():
+    nodes = [f"c{i}" for i in range(16)]
+    svg = render_graph({"nodes": nodes, "edges": []})
+    assert svg.count("<circle") == 16
