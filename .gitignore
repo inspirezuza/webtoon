@@ -2,7 +2,9 @@ __pycache__/
 *.pyc
 .pytest_cache/
 assets/fonts/*.ttf
-series/*/episodes/*/output/
+# episode output: ignore everything EXCEPT the self-contained review.html (for GitHub Pages)
+series/*/episodes/*/output/*
+!series/*/episodes/*/output/review.html
 # generated panel images (derived from *.prompt.md via scripts.gen_images — large, regenerable)
 series/*/episodes/*/backgrounds/*.png
 series/*/episodes/*/layouts3d/*.png

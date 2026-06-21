@@ -281,9 +281,10 @@ def _svg_part(label, path):
     return {"label": label, "html": f"<h1>{_html.escape(label)}</h1>\n<div class='graph'>{svg}</div>"}
 
 
-def _img_data_uri(path, max_w=480, quality=80):
+def _img_data_uri(path, max_w=420, quality=72):
     """Downscaled base64 JPEG data URI so review.html is truly self-contained
-    (works in the Claude preview, when moved, or emailed — not just file://)."""
+    (works in the Claude preview, on GitHub Pages, when moved, or emailed — not
+    just file://). Kept small: it's a preview; full-res PNGs stay on disk."""
     try:
         from PIL import Image
 
