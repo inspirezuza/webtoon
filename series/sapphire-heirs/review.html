@@ -10,7 +10,8 @@
 * { box-sizing:border-box; }
 body { margin:0; background:var(--bg); color:#222;
   font-family:"Segoe UI","Noto Sans Thai","Sarabun",system-ui,sans-serif; line-height:1.7; }
-.wrap { display:flex; min-height:100vh; }
+.wrap { display:flex; min-height:100vh; max-width:1320px; margin:0 auto;
+  box-shadow:0 0 60px rgba(0,0,0,.25); }
 nav { width:280px; flex:0 0 280px; background:var(--panel); color:var(--fg);
   padding:24px 18px; position:sticky; top:0; height:100vh; overflow:auto; }
 nav h2 { font-size:15px; color:var(--accent); margin:0 0 4px; letter-spacing:.5px; }
@@ -18,7 +19,7 @@ nav .sub { color:var(--muted); font-size:12px; margin-bottom:18px; }
 nav a { display:block; color:var(--fg); text-decoration:none; padding:6px 10px;
   border-radius:8px; font-size:14px; opacity:.85; }
 nav a:hover { background:var(--ink); opacity:1; }
-main { flex:1; background:#f6f7fb; padding:40px 48px; max-width:980px; }
+main { flex:1; min-width:0; background:#f6f7fb; padding:40px 48px; }
 section { background:#fff; border:1px solid #e6e8f0; border-radius:14px;
   padding:28px 34px; margin:0 0 28px; box-shadow:0 1px 3px rgba(20,24,60,.05); }
 section > h1:first-child, section > h2:first-child { margin-top:0; }
@@ -41,6 +42,15 @@ hr { border:none; border-top:1px solid #e1e4ef; margin:22px 0; }
 .graph svg { max-width:100%; height:auto; border:1px solid #e6e8f0; border-radius:10px; background:#fff; }
 .tag { display:inline-block; background:var(--accent); color:#fff; font-size:11px;
   padding:2px 9px; border-radius:20px; vertical-align:middle; margin-left:8px; }
+.pcard { border:1px solid #e6e8f0; border-radius:12px; padding:14px 16px; margin:0 0 16px; background:var(--soft); }
+.pcard h3 { margin:0 0 10px; }
+.pgrid { display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:12px; margin-bottom:10px; }
+.pgrid figure { margin:0; }
+.pgrid img { width:100%; height:auto; border-radius:8px; border:1px solid #dfe2ee; display:block; background:#fff; }
+.pgrid figcaption { font-size:12px; color:var(--muted); margin-top:4px; text-align:center; }
+.ph { display:flex; align-items:center; justify-content:center; min-height:140px; border:1px dashed #cfd3e4;
+  border-radius:8px; color:#aab; font-size:13px; background:#fbfcff; }
+.dlg { font-size:13.5px; margin:2px 0; }
 header.top { background:linear-gradient(120deg,var(--accent2),var(--accent));
   color:#fff; padding:26px 34px; border-radius:14px; margin-bottom:28px; }
 header.top h1 { border:none; margin:0; color:#fff; }
