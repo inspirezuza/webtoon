@@ -31,7 +31,8 @@ This creates `series/<slug>/` from `templates/`. All later files live there.
 - Image prompts are **English**; everything narrative (story, dialogue, bibles) is **Thai**.
 - Always append the series `style_suffix` to every image prompt.
 - Never call an image API. Output prompts as `<name>.prompt.md` for the user to copy into their own image tool.
+- **HTML review (เสมอ):** ทุกครั้งที่จะให้ผู้ใช้รีวิว/ตรวจทาน (ทุกสเตจ 🔍 และตอนจบ) ให้ render ไบเบิลเป็นไฟล์ HTML แยกแบบ self-contained ด้วย `python -m scripts.review_html series <slug>` แล้วบอก path (`series/<slug>/review.html`) ให้ผู้ใช้กดเปิดดู — อย่าวางเนื้อหายาวๆ ให้รีวิวในแชตอย่างเดียว
 
 ## Done
 
-When A0–A7 are approved, the series bible is ready. Tell the user to run the `episode` skill to produce episodes.
+When A0–A7 are approved, the series bible is ready. Build the review HTML (`python -m scripts.review_html series <slug>`) and give the user the `series/<slug>/review.html` path, then tell them to run the `episode` skill to produce episodes.
