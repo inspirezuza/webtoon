@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>สรุปการสร้างซีรีส์ A0–A7 — sapphire-heirs</title>
+<style>
+:root{
+  --bg:#0e1130; --bg2:#141843; --card:#ffffff; --fg:#1c2235; --muted:#5b6480;
+  --sap:#2f6bff; --sap-d:#0c447c; --violet:#7c5cff; --gold:#e0a73a; --rose:#d94f8a;
+  --line:#e4e7f2; --soft:#f5f7fc; --ok:#1f9d6b;
+}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(160deg,#0e1130,#1a1d4d 60%,#241a4d);
+  color:var(--fg);font-family:"Segoe UI","Noto Sans Thai","Sarabun",system-ui,sans-serif;line-height:1.72}
+.page{max-width:1040px;margin:0 auto;padding:32px 22px 80px}
+
+/* hero */
+.hero{background:linear-gradient(120deg,var(--violet),var(--sap));color:#fff;
+  border-radius:22px;padding:38px 40px;box-shadow:0 18px 50px rgba(10,14,50,.45);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:240px;height:240px;
+  background:radial-gradient(circle,rgba(255,255,255,.25),transparent 70%);border-radius:50%}
+.hero .kicker{font-size:13px;letter-spacing:2px;text-transform:uppercase;opacity:.85;margin:0}
+.hero h1{margin:8px 0 6px;font-size:32px;line-height:1.25}
+.hero .logline{margin:14px 0 0;font-size:16px;max-width:760px;opacity:.96}
+.hero .pill{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);
+  padding:4px 13px;border-radius:30px;font-size:13px;margin:16px 8px 0 0}
+
+/* stat row */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0 6px}
+.stat{background:var(--card);border-radius:16px;padding:16px 18px;text-align:center;box-shadow:0 6px 18px rgba(10,14,50,.25)}
+.stat b{display:block;font-size:28px;color:var(--sap-d)}
+.stat span{font-size:12.5px;color:var(--muted)}
+
+section.block{background:var(--card);border-radius:18px;padding:26px 30px;margin:22px 0;
+  box-shadow:0 10px 30px rgba(10,14,50,.22)}
+h2.sec{font-size:21px;margin:0 0 4px;color:#222a44;display:flex;align-items:center;gap:10px}
+h2.sec .dot{width:11px;height:11px;border-radius:50%;background:var(--sap)}
+.sub{color:var(--muted);font-size:14px;margin:0 0 18px}
+
+/* stage cards */
+.stage{display:grid;grid-template-columns:64px 1fr;gap:16px;padding:16px 0;border-top:1px solid var(--line)}
+.stage:first-of-type{border-top:none}
+.badge{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;
+  font-weight:700;color:#fff;font-size:16px;background:linear-gradient(135deg,var(--sap),var(--violet))}
+.stage h3{margin:2px 0 4px;font-size:16.5px}
+.stage p{margin:0 0 6px;font-size:14.5px;color:#374063}
+.files{font-size:12.5px;color:var(--muted)}
+.files code{background:var(--soft);padding:1px 6px;border-radius:5px;color:#3a4170}
+.done{color:var(--ok);font-weight:700;font-size:12.5px;white-space:nowrap}
+
+/* twist highlight */
+.twist{background:linear-gradient(120deg,#241a4d,#3a2570);color:#fff;border-radius:16px;padding:22px 26px;margin:8px 0}
+.twist h3{margin:0 0 8px;color:#ffd9a8}
+.twist p{margin:6px 0;opacity:.95}
+.twist .turn{background:rgba(255,255,255,.12);border-left:4px solid var(--gold);padding:10px 14px;border-radius:0 10px 10px 0;margin-top:12px}
+
+/* cast grid */
+.cast{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.ch{border:1px solid var(--line);border-radius:13px;padding:13px 15px;background:var(--soft)}
+.ch b{font-size:15px}
+.ch .role{font-size:12px;color:#fff;padding:2px 8px;border-radius:20px;margin-left:6px}
+.ch p{margin:6px 0 0;font-size:13.3px;color:#3b4366}
+.r-lead{background:var(--sap)} .r-anta{background:#3a3f55} .r-supp{background:var(--ok)}
+.r-rival{background:var(--gold)} .r-myth{background:var(--violet)}
+
+/* episode timeline */
+.eps{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 22px;font-size:13.6px}
+.eps .ep{padding:5px 0;border-bottom:1px dashed var(--line)}
+.eps .ep b{color:var(--sap-d)}
+.flag{background:#fff4e0;color:#9a6a12;border:1px solid #f0d6a0;padding:1px 7px;border-radius:6px;font-size:11.5px;margin-left:4px}
+
+table{border-collapse:collapse;width:100%;font-size:13.8px;margin-top:6px}
+th,td{border:1px solid var(--line);padding:8px 11px;text-align:left;vertical-align:top}
+th{background:var(--soft);color:#2a2f52}
+td code{background:var(--soft);padding:1px 5px;border-radius:4px}
+
+.graphwrap{text-align:center;background:var(--soft);border-radius:14px;padding:14px}
+.graphwrap svg{max-width:100%;height:auto}
+
+.endbox{background:linear-gradient(120deg,#0c447c,#2f6bff);color:#fff;border-radius:16px;padding:22px 26px}
+.endbox h3{margin:0 0 8px}
+.endbox p{margin:6px 0;opacity:.96}
+
+.next{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
+.next a{flex:1;min-width:240px;background:var(--soft);border:1px solid var(--line);border-radius:13px;
+  padding:14px 16px;text-decoration:none;color:#222a44;display:block}
+.next a b{color:var(--sap-d)}
+.next a span{display:block;font-size:13px;color:var(--muted);margin-top:3px}
+
+footer{color:#aab2d5;font-size:12.5px;text-align:center;margin-top:30px}
+@media(max-width:720px){.stats,.cast,.eps{grid-template-columns:1fr}.hero{padding:26px 22px}.stage{grid-template-columns:48px 1fr}}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="hero">
+    <p class="kicker">Series Setup · สรุปงาน A0 → A7</p>
+    <h1>แซฟเฟียร์: ทายาทผู้ถอนเงา <span style="opacity:.7;font-size:18px">/ sapphire-heirs</span></h1>
+    <p class="logline">ในอาณาจักรที่ทายาทสิบสองเรือนอัญมณีตื่นรับ "พรประจำสาย" คนละหนึ่งพลัง — แซฟเฟียร์ ผู้มีพลัง
+      "ถอนสิ่งแปลกปลอม" คือหญิงที่ทั้งแผ่นดินอยากครอบครอง เมื่อพลังของเธออาจปลดคำสาปที่ทรมานเจ้าชายนิลมากว่าสิบปี
+      ทั้งคู่ทุ่มหาวิธี — แต่ในวันที่เธอจะถอนมันออก เธอกลับพบว่า <b>ใช้พลังกับเขาไม่ได้</b></p>
+    <span class="pill">🏰 แฟนตาซีราชสำนัก</span>
+    <span class="pill">😄 คอมเมดี้</span>
+    <span class="pill">🔍 ลึกลับ/สืบสวน</span>
+    <span class="pill">💙 slow-burn มิตรภาพ→รัก</span>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b>8</b><span>ตัวละครหลัก</span></div>
+    <div class="stat"><b>5</b><span>สถานที่ (locked)</span></div>
+    <div class="stat"><b>20</b><span>ตอน ซีซัน 1</span></div>
+    <div class="stat"><b>42</b><span>ไฟล์ในไบเบิล</span></div>
+  </div>
+
+  <!-- SEED -->
+  <section class="block">
+    <h2 class="sec"><span class="dot"></span>โจทย์ของคุณ → สิ่งที่ผมตีความ</h2>
+    <p class="sub">เก็บทุกแกนที่คุณให้มา แล้วขยายเป็นโครงที่เดินเรื่องได้จริง</p>
+    <table>
+      <tr><th>คุณให้มา</th><th>ผมพัฒนาเป็น</th></tr>
+      <tr><td>ทายาทอาณาจักรทุกคนมีพลังวิเศษ พลังของแซฟเฟียร์มีประโยชน์มาก มีคนอยากครอบครอง</td>
+          <td>ระบบ "สิบสองเรือนอัญมณี" หนึ่งทายาทหนึ่งพร · แซฟเฟียร์ = พลัง <b>"ถอน"</b> ที่ถอด "พร" ของทายาทคนอื่นได้ด้วย → กุญแจปล้นพรทั้งแผ่นดิน จึงถูกล่า</td></tr>
+      <tr><td>พลังนางเอกดูช่วยปัญห​ากวนใจพระเอกกว่า 10 ปีได้ ทั้งคู่หาทาง สุดท้ายวันที่จะช่วย กลับใช้พลังกับเขาไม่ได้</td>
+          <td>นิลถูก <b>คำสาปมรณะ</b> ตรึงในตัวสิบปี (เงาไม่เชื่อฟัง/นอนไม่หลับ) · จุดพลิก ep15: ถอนไม่ออกเพราะคำสาปถูกตรึงด้วย <b>เศษพลังของแซฟเฟียร์เอง</b> — ดึงออก = เขาตาย</td></tr>
+      <tr><td>ธีม: ช่วยเพื่อนคลายปัญหา + เอาตัวรอดจากการถูกแย่งเพราะความสามารถ</td>
+          <td>ธีมหลัก "คุณค่าคนไม่ได้อยู่ที่ประโยชน์ใช้สอย" + "การช่วยที่ยึดติด vs. การอยู่เคียงข้าง" + อิสรภาพของผู้ถูกมองเป็นทรัพย์สิน</td></tr>
+      <tr><td>แฟนตาซี + คอมเมดี้ + ลึกลับ</td>
+          <td>กลางวันคอมเมดี้ในวัง (เงาปากเสีย/มุกแซว) ↔ กลางคืนลึกลับ (คำสาปตื่น/ความทรงจำที่หาย/คืนกระจกร้าว)</td></tr>
+    </table>
+  </section>
+
+  <!-- STAGES -->
+  <section class="block">
+    <h2 class="sec"><span class="dot"></span>ทำครบทุกสเตจ A0 → A7</h2>
+    <p class="sub">ทำต่อเนื่องโดยไม่หยุดรอรีวิว ตามที่สั่ง "go all the way"</p>
+
+    <div class="stage"><div class="badge">A0</div><div>
+      <h3>แนวคิดซีรีส์ <span class="done">✓ เสร็จ</span></h3>
+      <p>logline, genre, 4 ธีมหลัก, โทน, กลุ่มเป้าหมาย (13+), โครง 3 ซีซัน + ปลายทาง</p>
+      <p class="files">→ <code>00_concept.md</code></p></div></div>
+
+    <div class="stage"><div class="badge">A1</div><div>
+      <h3>โลก &amp; ตำนาน <span class="done">✓ เสร็จ</span></h3>
+      <p>อาณาจักรเซเลสเทีย · ระบบพร/ต้นทุนพลัง · พลัง "ถอน" ของแซฟเฟียร์ + ข้อจำกัดที่เป็นหัวใจปริศนา · ฝ่าย: สภาเรือน / สมาคมวงกลวง / สิบสองเรือน · ไทม์ไลน์ "คืนกระจกร้าว"</p>
+      <p class="files">→ <code>world.md</code></p></div></div>
+
+    <div class="stage"><div class="badge">A2</div><div>
+      <h3>โครงเรื่องทั้งซีรีส์ <span class="done">✓ เสร็จ</span></h3>
+      <p>ซีซัน 1 ละเอียด <b>20 ตอน</b> (3 องก์) + arc ย่อซีซัน 2–3 + ending + หมายเหตุการหว่านเบาะแสให้จุดพลิกแฟร์กับคนอ่าน</p>
+      <p class="files">→ <code>series_outline.md</code></p></div></div>
+
+    <div class="stage"><div class="badge">A3</div><div>
+      <h3>ตัวละคร + ผังความสัมพันธ์ <span class="done">✓ เสร็จ</span></h3>
+      <p>8 ตัวละคร (รูปลักษณ์ locked / บุคลิก / เสียง / ปูมหลัง / เป้าหมาย / arc + prompt tokens อังกฤษ) + กราฟความสัมพันธ์</p>
+      <p class="files">→ <code>characters/*.md</code> (8) · <code>relationships.json</code> · <code>relationships.svg</code></p></div></div>
+
+    <div class="stage"><div class="badge">A4</div><div>
+      <h3>สถานที่ + canonical prompts <span class="done">✓ เสร็จ</span></h3>
+      <p>5 สถานที่ รายละเอียดล็อก (ไทย) + canonical_prompt (อังกฤษ) ต่อท้ายด้วย style_suffix</p>
+      <p class="files">→ <code>locations/*.md</code> (5)</p></div></div>
+
+    <div class="stage"><div class="badge">A5</div><div>
+      <h3>สไตล์ &amp; มู้ดบอร์ด <span class="done">✓ เสร็จ</span></h3>
+      <p>เส้น/พาเลตอัญมณี/แสง/อิทธิพล + สีประจำตัวละคร + <b>style_suffix ที่ล็อกไว้</b> (ต่อท้ายทุก prompt)</p>
+      <p class="files">→ <code>style.md</code> · ตั้งใน <code>config.json</code> ด้วย</p></div></div>
+
+    <div class="stage"><div class="badge">A6</div><div>
+      <h3>Cast reference sheets <span class="done">✓ เสร็จ</span></h3>
+      <p>turnaround + expressions อย่างละไฟล์ ต่อ 6 ตัวละคร = 12 prompt (อังกฤษ, จบด้วย style_suffix)</p>
+      <p class="files">→ <code>refs/characters/*.prompt.md</code> (12)</p></div></div>
+
+    <div class="stage"><div class="badge">A7</div><div>
+      <h3>ชุด / พร็อพประจำเรื่อง <span class="done">✓ เสร็จ</span></h3>
+      <p>ชุด 3 (ชุดนักเรียน/ชุดราตรีแซฟไฟร์/โค้ตออบซิเดียน) + พร็อพ 5 (ตะเกียงนิล, ถุงมือถอน, ลูกแก้วถอน, เข็มกลัดเรือน, การ์ดวงกลวง)</p>
+      <p class="files">→ <code>refs/outfits/*</code> (3) · <code>refs/props/*</code> (5)</p></div></div>
+  </section>
+
+  <!-- TWIST -->
+  <section class="block">
+    <h2 class="sec"><span class="dot"></span>แกนเรื่อง &amp; จุดหักมุม</h2>
+    <div class="twist">
+      <h3>★ ความช่วยเหลือที่ใช้ไม่ได้</h3>
+      <p><b>สิบปีก่อน — คืนกระจกร้าว:</b> สมาคมวงกลวงปล่อยคำสาปมรณะหมายสังหารนิลเพื่อกลืนพรเงา · แซฟเฟียร์วัยเด็กที่เพิ่งตื่นพรแบบควบคุมไม่ได้ คว้าตัวเขาไว้และ "ตรึง" คำสาปให้หลับด้วย <b>เศษพลังของตัวเอง</b> ช่วยชีวิตเขา — แต่ความทรงจำของเด็กทั้งคู่ถูกลบ</p>
+      <p><b>ปัจจุบัน:</b> ทั้งคู่เจอกันที่สถาบัน พบว่าพลัง "ถอน" อาจปลดสิ่งที่ทรมานเขาได้ จึงทุ่มเตรียมพิธี</p>
+      <div class="turn">⚡ <b>จุดพลิก (ep15):</b> วันที่จะถอนจริง คำสาปจะตื่นกลืนนิลทันทีที่ดึง — เพราะมันถูกตรึงด้วยเศษพลังของแซฟเฟียร์เอง พลังเธอจึง "ปฏิเสธ" ที่จะถอน · ถอนต่อ = เขาตาย ความหวังสิบปีพังลง และปริศนาคืนกระจกร้าวเปิดออก</div>
+    </div>
+  </section>
+
+  <!-- CAST + GRAPH -->
+  <section class="block">
+    <h2 class="sec"><span class="dot"></span>ตัวละคร 8 ตัว</h2>
+    <div class="cast">
+      <div class="ch"><b>แซฟเฟียร์ "ฟ้า"</b><span class="role r-lead">นางเอก</span><p>ทายาทเรือนแซฟไฟร์ พลัง "ถอน" · อบอุ่น ดื้อ มือเย็นใจกล้าแบบหมอ เกลียดการถูกมองเป็นเครื่องมือ</p></div>
+      <div class="ch"><b>นิล (ออบซิเดียน)</b><span class="role r-lead">พระเอก</span><p>ทายาทเรือนเงา ถูกคำสาปสิบปี · เจ้าชายขี้หงุดหงิดอดนอน ปากร้ายใจอ่อน หิ้วตะเกียงตลอด</p></div>
+      <div class="ch"><b>เงา</b><span class="role r-myth">ปริศนา</span><p>เงามีชีวิตของนิล ปากเสีย ทั้งมุกตลกและกุญแจไขปริศนา — จำคืนกระจกร้าวได้ทั้งหมด</p></div>
+      <div class="ch"><b>มุก</b><span class="role r-supp">เพื่อนซี้</span><p>เรือนเพิร์ล พรอ่านความจริง/ปลอบใจ · สดใส ช่างเมาท์ ยืนยันได้ว่าความทรงจำทั้งคู่ "ถูกลบ"</p></div>
+      <div class="ch"><b>การ์เน็ต</b><span class="role r-supp">อัศวินคู่ใจ</span><p>เรือนการ์เน็ต พรพลัง/เกราะ · หน้าตาย พูดน้อย ผู้ใหญ่ที่เหนื่อยใจกับความวุ่นวาย</p></div>
+      <div class="ch"><b>ซิทริน</b><span class="role r-rival">คู่แข่ง?</span><p>เรือนซิทริน พรแสง/ภาพลวง · เจ้าเสน่ห์ เสนอ "ปกป้อง" แซฟเฟียร์ แต่พัวพันสมาคม (กำกวม)</p></div>
+      <div class="ch"><b>เมจิสเตอร์โอปอล</b><span class="role r-supp">ที่ปรึกษา</span><p>ปราชญ์เฒ่าผู้ดูแลหอจดหมายเหตุพร รู้เศษเสี้ยวตำนานคืนกระจกร้าว</p></div>
+      <div class="ch"><b>ผู้สะสม</b><span class="role r-anta">วายร้าย</span><p>มาสเตอร์มายด์สมาคมวงกลวง ผู้ก่อคำสาป ตัวตนปิดลับ — หน้ากากพอร์ซเลนร้าว + โซ่พรที่ขโมยมา</p></div>
+    </div>
+
+    <h2 class="sec" style="margin-top:24px"><span class="dot"></span>ผังความสัมพันธ์</h2>
+    <div class="graphwrap">
+<svg xmlns="http://www.w3.org/2000/svg" width="508" height="508" viewBox="0 0 508 508" role="img">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<line x1="254.0" y1="84.0" x2="374.2" y2="133.8" stroke="#5f5e5a" stroke-width="2"/>
+<line x1="374.2" y1="133.8" x2="424.0" y2="254.0" stroke="#5f5e5a" stroke-width="2"/>
+<line x1="424.0" y1="254.0" x2="254.0" y2="84.0" stroke="#5f5e5a" stroke-width="2"/>
+<line x1="254.0" y1="84.0" x2="374.2" y2="374.2" stroke="#5f5e5a" stroke-width="2"/>
+<line x1="374.2" y1="133.8" x2="254.0" y2="424.0" stroke="#5f5e5a" stroke-width="2"/>
+<line x1="133.8" y1="374.2" x2="254.0" y2="84.0" stroke="#5f5e5a" stroke-width="2"/>
+<line x1="84.0" y1="254.0" x2="254.0" y2="84.0" stroke="#5f5e5a" stroke-width="2"/>
+<line x1="133.8" y1="133.8" x2="254.0" y2="84.0" stroke="#5f5e5a" stroke-width="2"/>
+<line x1="133.8" y1="133.8" x2="374.2" y2="133.8" stroke="#5f5e5a" stroke-width="2"/>
+<line x1="133.8" y1="374.2" x2="133.8" y2="133.8" stroke="#5f5e5a" stroke-width="2"/>
+<rect x="242.4" y="97.9" width="143.5" height="22" rx="11" fill="#ffffff" stroke="#d3d1c7"/>
+<text x="314.1" y="112.9" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#2c2c2a">ผูกพร/ช่วยชีวิต</text>
+<rect x="352.9" y="182.9" width="92.5" height="22" rx="11" fill="#ffffff" stroke="#d3d1c7"/>
+<text x="399.1" y="197.9" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#2c2c2a">เงาของเขา</text>
+<rect x="309.8" y="158.0" width="58.5" height="22" rx="11" fill="#ffffff" stroke="#d3d1c7"/>
+<text x="339.0" y="173.0" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#2c2c2a">จำได้</text>
+<rect x="267.9" y="218.1" width="92.5" height="22" rx="11" fill="#ffffff" stroke="#d3d1c7"/>
+<text x="314.1" y="233.1" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#2c2c2a">เพื่อนซี้</text>
+<rect x="259.4" y="267.9" width="109.5" height="22" rx="11" fill="#ffffff" stroke="#d3d1c7"/>
+<text x="314.1" y="282.9" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#2c2c2a">อัศวินคู่ใจ</text>
+<rect x="151.9" y="218.1" width="84.0" height="22" rx="11" fill="#ffffff" stroke="#d3d1c7"/>
+<text x="193.9" y="233.1" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#2c2c2a">มาสู่ขอ?</text>
+<rect x="122.8" y="158.0" width="92.5" height="22" rx="11" fill="#ffffff" stroke="#d3d1c7"/>
+<text x="169.0" y="173.0" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#2c2c2a">ที่ปรึกษา</text>
+<rect x="160.4" y="97.9" width="67.0" height="22" rx="11" fill="#ffffff" stroke="#d3d1c7"/>
+<text x="193.9" y="112.9" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#2c2c2a">ล่าตัว</text>
+<rect x="220.5" y="122.8" width="67.0" height="22" rx="11" fill="#ffffff" stroke="#d3d1c7"/>
+<text x="254.0" y="137.8" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#2c2c2a">ผู้สาป</text>
+<rect x="96.1" y="243.0" width="75.5" height="22" rx="11" fill="#ffffff" stroke="#d3d1c7"/>
+<text x="133.8" y="258.0" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#2c2c2a">พัวพัน?</text>
+<circle cx="254.0" cy="84.0" r="44" fill="#e6f1fb" stroke="#0c447c" stroke-width="2"/>
+<text x="254.0" y="89.0" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#0c447c">แซฟเฟียร์</text>
+<circle cx="374.2" cy="133.8" r="44" fill="#e6f1fb" stroke="#0c447c" stroke-width="2"/>
+<text x="374.2" y="138.8" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#0c447c">นิล</text>
+<circle cx="424.0" cy="254.0" r="44" fill="#e6f1fb" stroke="#0c447c" stroke-width="2"/>
+<text x="424.0" y="259.0" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#0c447c">เงา</text>
+<circle cx="374.2" cy="374.2" r="44" fill="#e6f1fb" stroke="#0c447c" stroke-width="2"/>
+<text x="374.2" y="379.2" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#0c447c">มุก</text>
+<circle cx="254.0" cy="424.0" r="44" fill="#e6f1fb" stroke="#0c447c" stroke-width="2"/>
+<text x="254.0" y="429.0" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#0c447c">การ์เน็ต</text>
+<circle cx="133.8" cy="374.2" r="44" fill="#e6f1fb" stroke="#0c447c" stroke-width="2"/>
+<text x="133.8" y="379.2" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#0c447c">ซิทริน</text>
+<circle cx="84.0" cy="254.0" r="44" fill="#e6f1fb" stroke="#0c447c" stroke-width="2"/>
+<text x="84.0" y="259.0" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#0c447c">โอปอล</text>
+<circle cx="133.8" cy="133.8" r="44" fill="#e6f1fb" stroke="#0c447c" stroke-width="2"/>
+<text x="133.8" y="138.8" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#0c447c">ผู้สะสม</text>
+</svg>
+    </div>
+  </section>
+
+  <!-- EPISODES -->
+  <section class="block">
+    <h2 class="sec"><span class="dot"></span>ซีซัน 1 — 20 ตอน</h2>
+    <p class="sub">3 องก์: พบกัน &amp; ความเป็นไปได้ (1–6) · ภารกิจ + การเมือง + ปริศนา (7–13) · จุดพลิก &amp; ปิดซีซัน (14–20)</p>
+    <div class="eps">
+      <div class="ep"><b>ep01</b> วันแรกที่สถาบัน ใช้พลังเป็นข่าว ชนกับนิล</div>
+      <div class="ep"><b>ep02</b> อาการสิบปีของนิล เห็นบางอย่างดำสนิทในตัวเขา</div>
+      <div class="ep"><b>ep03</b> เสนอจะถอน นิลปฏิเสธ เหตุเงาเกือบทำคนเจ็บ</div>
+      <div class="ep"><b>ep04</b> ลองถอนเปลือกนอก นิลหลับครั้งแรกในรอบสิบปี</div>
+      <div class="ep"><b>ep05</b> โลกของพร แนะนำซิทริน+การ์เน็ต สภาเรือนจับตา</div>
+      <div class="ep"><b>ep06</b> ถอนได้ผลสั้นลง โอปอลใบ้ว่าเป็น "คำสาป"</div>
+      <div class="ep"><b>ep07</b> ค้นหอจดหมายเหตุ พบบันทึกฉีก "คืนกระจกร้าว"</div>
+      <div class="ep"><b>ep08</b> ความทรงจำทั้งคู่ "ถูกลบ" ไม่ใช่ลืมเอง</div>
+      <div class="ep"><b>ep09</b> สมาคมวงกลวงปรากฏ ทิ้งการ์ดวงกลวง</div>
+      <div class="ep"><b>ep10</b> ซิทรินเสนอ "ปกป้อง" นิลหึง แซฟเฟียร์ปฏิเสธ</div>
+      <div class="ep"><b>ep11</b> ฝึกหนักจนพรหรี่ ปะทะธีม "การช่วยที่ยึดติด"</div>
+      <div class="ep"><b>ep12</b> เงาเปล่งคำแรก เตือน "อย่าถอน"</div>
+      <div class="ep"><b>ep13</b> พบพิธีถอนถึงแก่น ต้องทำที่ลานกระจกร้าว</div>
+      <div class="ep"><b>ep14</b> คืนพิธี เห็นเส้นด้ายตรึงเป็นสีฟ้าของเธอเอง</div>
+      <div class="ep"><b>ep15</b> ถอนไม่ออก! พิธีล้ม นิลเกือบตาย<span class="flag">จุดพลิก</span></div>
+      <div class="ep"><b>ep16</b> ทฤษฎีเศษพลัง ความทรงจำคืนแรกกลับมา</div>
+      <div class="ep"><b>ep17</b> ยอมรับความจริงคืนกระจกร้าว ความสัมพันธ์เปลี่ยน</div>
+      <div class="ep"><b>ep18</b> สมาคมเปิดหน้า บุกสถาบัน</div>
+      <div class="ep"><b>ep19</b> ลักพาตัว เงาของนิลออกมาปกป้องเธอ</div>
+      <div class="ep"><b>ep20</b> ปิดซีซัน สาบานหาความจริง<span class="flag">cliffhanger</span></div>
+    </div>
+  </section>
+
+  <!-- LOCATIONS -->
+  <section class="block">
+    <h2 class="sec"><span class="dot"></span>สถานที่ (locked + canonical prompt)</h2>
+    <table>
+      <tr><th>สถานที่</th><th>บทบาท</th></tr>
+      <tr><td><b>สถาบันเรือนเซเลสเทีย</b></td><td>ฮับหลัก รวมทายาทมาเรียนใช้พร — ฉากคอมเมดี้กลางวัน</td></tr>
+      <tr><td><b>หอเงา / คฤหาสน์ออบซิเดียน</b></td><td>บ้านนิล จุดตะเกียงสว่างเกินจริงเพราะกลัวความมืด</td></tr>
+      <tr><td><b>สวนถอน เรือนแซฟไฟร์</b></td><td>สวนรักษาโทนน้ำเงิน ที่แซฟเฟียร์รักษาคนไข้</td></tr>
+      <tr><td><b>หอจดหมายเหตุพร</b></td><td>หอสมุดต้องห้ามใต้ดิน เบาะแสคืนกระจกร้าว</td></tr>
+      <tr><td><b>ลานกระจกร้าว</b></td><td>ลานพิธีร้างที่เกิดเหตุสิบปีก่อน — ที่พิธี ep14–15 ล้มเหลว</td></tr>
+    </table>
+  </section>
+
+  <!-- ENDING -->
+  <section class="block">
+    <h2 class="sec"><span class="dot"></span>ปลายทางของซีรีส์</h2>
+    <div class="endbox">
+      <h3>คุณค่าของเธอไม่เคยอยู่ที่พลัง</h3>
+      <p>แซฟเฟียร์ปลดคำสาปไม่ได้ด้วยการดึงออก (จะฆ่านิล) — เธอเลือก <b>"ทวงเศษพลังของตัวเองคืน แล้วแปรคำสาปให้สลายไปพร้อมกัน"</b> แลกกับการสูญพลัง "ถอน" บางส่วนถาวร</p>
+      <p>เธอจึงกลายเป็นทายาท "มีประโยชน์น้อยลง" และด้วยเหตุนั้นเองจึง <b>เป็นอิสระจากการถูกล่า</b> · สมาคมถูกล้ม · เงาของนิลเป็นของเขาแท้จริง (ยังปากเสีย) · นิล×แซฟเฟียร์ลงเอยเป็นคู่หูที่ผูกพันกันชั่วชีวิต</p>
+    </div>
+  </section>
+
+  <!-- STATUS + NEXT -->
+  <section class="block">
+    <h2 class="sec"><span class="dot"></span>สถานะ &amp; ก้าวต่อไป</h2>
+    <p class="sub">ไบเบิลครบ พร้อมเริ่มผลิตตอนได้ทันที · pytest ผ่าน 27/27 · commit แล้ว · ทุก image prompt เป็นอังกฤษ + ลงท้าย style_suffix · ไม่มีการเรียก image API</p>
+    <div class="next">
+      <a href="review.html"><b>📖 เปิดไบเบิลเต็ม →</b><span>review.html — เนื้อหาทุกไฟล์ในหน้าเดียว มีสารบัญข้าง</span></a>
+      <a href="characters/relationships.svg"><b>🕸 ผังความสัมพันธ์ →</b><span>relationships.svg</span></a>
+    </div>
+    <p style="margin-top:14px;font-size:14px;color:#374063">▶ ขั้นถัดไป: รัน <code style="background:var(--soft);padding:2px 7px;border-radius:5px">/episode</code> เพื่อผลิต ep01 — ผมจะส่ง review.html ของตอนให้กดดูทุกสเตจ · ตื่นมาแล้วอยากปรับชื่อ/พลัง/โทน/จำนวนตอน บอกได้เลย</p>
+  </section>
+
+  <footer>sapphire-heirs · series-setup A0–A7 · สร้างโดย Claude Code · ไฟล์นี้เปิดได้แบบ offline (self-contained)</footer>
+</div>
+</body>
+</html>
