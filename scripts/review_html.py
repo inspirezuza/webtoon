@@ -16,6 +16,7 @@ Output:
 
 import argparse
 import html as _html
+import json
 import re
 import sys
 from pathlib import Path
@@ -204,6 +205,15 @@ hr {{ border:none; border-top:1px solid #e1e4ef; margin:22px 0; }}
 .graph svg {{ max-width:100%; height:auto; border:1px solid #e6e8f0; border-radius:10px; background:#fff; }}
 .tag {{ display:inline-block; background:var(--accent); color:#fff; font-size:11px;
   padding:2px 9px; border-radius:20px; vertical-align:middle; margin-left:8px; }}
+.pcard {{ border:1px solid #e6e8f0; border-radius:12px; padding:14px 16px; margin:0 0 16px; background:var(--soft); }}
+.pcard h3 {{ margin:0 0 10px; }}
+.pgrid {{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:10px; }}
+.pgrid figure {{ margin:0; }}
+.pgrid img {{ width:100%; height:auto; border-radius:8px; border:1px solid #dfe2ee; display:block; background:#fff; }}
+.pgrid figcaption {{ font-size:12px; color:var(--muted); margin-top:4px; text-align:center; }}
+.ph {{ display:flex; align-items:center; justify-content:center; min-height:140px; border:1px dashed #cfd3e4;
+  border-radius:8px; color:#aab; font-size:13px; background:#fbfcff; }}
+.dlg {{ font-size:13.5px; margin:2px 0; }}
 header.top {{ background:linear-gradient(120deg,var(--accent2),var(--accent));
   color:#fff; padding:26px 34px; border-radius:14px; margin-bottom:28px; }}
 header.top h1 {{ border:none; margin:0; color:#fff; }}
@@ -268,6 +278,51 @@ def _svg_part(label, path):
     return {"label": label, "html": f"<h1>{_html.escape(label)}</h1>\n<div class='graph'>{svg}</div>"}
 
 
+def _panels_gallery_part(edir):
+    """Storyboard-with-images from panels.json. Embeds generated PNGs (relative to
+    output/review.html) so the user sees the whole episode in one file. PNGs are
+    produced by scripts.gen_images_gemini; missing ones show a placeholder."""
+    pj = edir / "panels.json"
+    if not pj.exists():
+        return None
+    try:
+        panels = json.loads(pj.read_text(encoding="utf-8"))
+    except (ValueError, OSError):
+        return None
+    if not isinstance(panels, list) or not panels:
+        return None
+
+    any_img = False
+    cards = ["<h1>สตอรีบอร์ด (ภาพ)</h1>",
+             "<p class='sub'>รูปจะปรากฏอัตโนมัติเมื่อ gen แล้ว (scripts.gen_images_gemini) · ช่องว่าง = ยังไม่ได้ gen</p>"]
+    for p in panels:
+        if not isinstance(p, dict):
+            continue
+        imgs = []
+        for field, tag in (("background", "ฉากหลัง"), ("layout3d", "บล็อก 3D")):
+            rel = p.get(field)
+            if not rel:
+                continue
+            if (edir / rel).exists():
+                any_img = True
+                src = "../" + _html.escape(str(rel))
+                imgs.append(f"<figure><img src='{src}' alt='{tag}'><figcaption>{tag}: {_html.escape(str(rel))}</figcaption></figure>")
+            else:
+                imgs.append(f"<div class='ph'>{tag} — ยังไม่ได้ gen</div>")
+        head = f"{p.get('id', '')} · {p.get('camera', '')}"
+        dlg = "".join(
+            f"<div class='dlg'><b>{_html.escape(str(d.get('speaker', '')))}:</b> {_html.escape(str(d.get('text', '')))}</div>"
+            for d in p.get("dialogue", []) if isinstance(d, dict)
+        )
+        cards.append(
+            f"<div class='pcard'><h3>{_html.escape(head)}</h3>"
+            f"<div class='pgrid'>{''.join(imgs)}</div>"
+            f"<p>{_html.escape(str(p.get('action', '')))}</p>{dlg}</div>"
+        )
+    label = "สตอรีบอร์ด (ภาพ)" + (" ✓" if any_img else " — ยังไม่ได้ gen")
+    return {"label": label, "html": "\n".join(cards)}
+
+
 # --------------------------------------------------------------------------- #
 # Collectors
 # --------------------------------------------------------------------------- #
@@ -324,8 +379,15 @@ def build_episode_review(ep, slug=None, root=".", config=None):
     slug = slug or config["series_slug"]
 
     parts = []
+    p = _part_from_md("เนื้อเรื่อง (Story)", edir / "01_story.md")
+    if p:
+        parts.append(p)
+
+    gallery = _panels_gallery_part(edir)
+    if gallery:
+        parts.append(gallery)
+
     for label, rel in [
-        ("เนื้อเรื่อง (Story)", "01_story.md"),
         ("สคริปต์ต่อ panel (Script)", "03_script.md"),
         ("พรอมต์รวม (Prompts)", "prompts.md"),
     ]:

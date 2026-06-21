@@ -3,3 +3,7 @@ __pycache__/
 .pytest_cache/
 assets/fonts/*.ttf
 series/*/episodes/*/output/
+# generated panel images (derived from *.prompt.md via scripts.gen_images — large, regenerable)
+series/*/episodes/*/backgrounds/*.png
+series/*/episodes/*/layouts3d/*.png
+series/*/episodes/*/02_fishbone/*.png

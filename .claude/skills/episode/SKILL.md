@@ -27,9 +27,10 @@ Creates `series/<slug>/episodes/epNN/` with `01_story.md`, `03_script.md`, `pane
 - **B7 Clothing / object refs** — write prompt files under `refs/` for this episode's items. User generates. 🔍
 - **B8 Assemble** — run:
   - `python -m scripts.collect_prompts series/<slug>/episodes/epNN`
+  - *(optional auto-gen)* `python -m scripts.gen_images episode N --slug <slug>` → fills `backgrounds/` + `layouts3d/` with PNGs from the prompts (default `--backend pollinations`, free, no key; `--backend gemini` for character-consistent panels). Run BEFORE review_html/storyboard so they embed the images.
   - `python -m scripts.storyboard_pdf series/<slug>/episodes/epNN`
   - `python -m scripts.graph_render series/<slug>/characters/relationships.json -o series/<slug>/episodes/epNN/relationships.svg`
-  - `python -m scripts.review_html episode N --slug <slug>` → builds `epNN/output/review.html` (self-contained, clickable)
+  - `python -m scripts.review_html episode N --slug <slug>` → builds `epNN/output/review.html` (self-contained, clickable; embeds any generated panel images)
   Output lands in `epNN/output/` + `epNN/prompts.md`.
 - **B9 Draw (user)** — the user draws line/characters over the 3D blocking + backgrounds → `output/art/`.
 - **B10 Color (user)** — the user colors → `output/colored/`.

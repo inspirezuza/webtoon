@@ -23,6 +23,7 @@ This project helps create a multi-episode webtoon. Claude writes the story and *
 - `python -m scripts.sheet <out.png> <img...> [--cols N]` — contact sheet
 - `python -m scripts.storyboard_pdf <episode_dir>` — build `output/storyboard.pdf`
 - `python -m scripts.review_html series <slug>` / `... episode <N> --slug <slug>` — render a self-contained **review.html** for the user to click and read
+- `python -m scripts.gen_images episode <N> --slug <slug>` — **(opt-in)** auto-generate panel PNGs from `*.prompt.md`. Default `--backend pollinations` (free, no API key); `--backend gemini` needs `GEMINI_API_KEY`. Output PNGs embed into `review.html` automatically. Generated PNGs are git-ignored.
 - `python -m scripts.fetch_fonts` — best-effort download of Noto Sans Thai (for PDF)
 
 ## Reviewing with the user
