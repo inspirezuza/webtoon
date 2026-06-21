@@ -35,4 +35,4 @@ This creates `series/<slug>/` from `templates/`. All later files live there.
 
 ## Done
 
-When A0–A7 are approved, the series bible is ready. Build the review HTML (`python -m scripts.review_html series <slug>`) and give the user the `series/<slug>/review.html` path, then tell them to run the `episode` skill to produce episodes.
+When A0–A7 are approved, the series bible is ready. Build the review HTML (`python -m scripts.review_html series <slug>`) and refresh the hub (`python -m scripts.dashboard`), give the user the `series/<slug>/review.html` path, then tell them to run the `episode` skill to produce episodes.
