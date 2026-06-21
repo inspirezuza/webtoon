@@ -83,6 +83,39 @@ nav a.hidden { display:none; }
   align-items:center; justify-content:center; z-index:50; cursor:zoom-out; padding:30px; }
 .lightbox.open { display:flex; }
 .lightbox img { max-width:95%; max-height:95%; border-radius:8px; box-shadow:0 10px 40px rgba(0,0,0,.5); }
+/* --- dialogue speaker chips --- */
+.dlg { margin:4px 0; font-size:13.5px; }
+.dlg .who { display:inline-block; font-size:11.5px; font-weight:700; padding:1px 9px; border-radius:20px;
+  margin-right:7px; background:hsl(var(--h),70%,94%); color:hsl(var(--h),48%,30%); border:1px solid hsl(var(--h),45%,82%); }
+/* --- character chip row (episode cast) --- */
+.castrow { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0 2px; }
+.chip { display:inline-flex; align-items:center; gap:7px; font-size:13px; padding:4px 13px; border-radius:20px;
+  background:hsl(var(--h),70%,95%); color:hsl(var(--h),48%,30%); border:1px solid hsl(var(--h),45%,82%); }
+.chip .cnt { font-size:11px; opacity:.65; }
+/* --- cast overview grid (bible) --- */
+.castgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(155px,1fr)); gap:12px; margin-top:8px; }
+.castcard { display:flex; align-items:center; gap:11px; text-decoration:none; color:#222a44;
+  border:1px solid #e6e8f0; border-radius:12px; padding:10px 12px; background:#fff; transition:.15s; }
+.castcard:hover { border-color:hsl(var(--h),50%,70%); box-shadow:0 5px 16px rgba(20,24,60,.1); transform:translateY(-1px); }
+.avatar { flex:0 0 38px; width:38px; height:38px; border-radius:50%; display:flex; align-items:center;
+  justify-content:center; font-weight:700; font-size:16px; color:#fff; background:hsl(var(--h),50%,52%); }
+.castcard .nm { font-size:14px; font-weight:600; line-height:1.25; }
+.castcard .rl { font-size:11.5px; color:var(--muted); }
+/* --- copy buttons on code blocks --- */
+.prewrap { position:relative; }
+.copybtn { position:absolute; top:8px; right:8px; font-size:11.5px; padding:3px 11px; border-radius:7px;
+  border:1px solid #2f3a66; background:#1a2140; color:#cfe0ff; cursor:pointer; opacity:.85; }
+.copybtn:hover { opacity:1; }
+.copybtn.ok { background:var(--ok,#1f9d6b); border-color:var(--ok,#1f9d6b); color:#fff; }
+/* --- print / save as PDF --- */
+@media print {
+  nav, .topbar, .totop, .copybtn, .lightbox { display:none !important; }
+  .wrap { display:block; box-shadow:none; max-width:none; }
+  main { padding:0; background:#fff; }
+  section { box-shadow:none; border:1px solid #ddd; break-inside:avoid; }
+  header.top { background:none !important; color:#000; }
+  header.top h1 { color:#000; }
+}
 @media(max-width:760px){ .wrap{flex-direction:column;} nav{width:auto;height:auto;position:static;}
   main{padding:20px;} .topbar{padding:12px 20px;margin:-20px -20px 16px;} }
 </style>
@@ -98,24 +131,25 @@ nav a.hidden { display:none; }
 <a href="#sec-2">โครงเรื่องทั้งซีรีส์ (Outline)</a>
 <a href="#sec-3">สไตล์ภาพ (Style)</a>
 <a href="#sec-4">ผังความสัมพันธ์ (Relationships)</a>
-<a href="#sec-5">ตัวละคร: citrine</a>
-<a href="#sec-6">ตัวละคร: collector</a>
-<a href="#sec-7">ตัวละคร: garnet</a>
-<a href="#sec-8">ตัวละคร: obsidian</a>
-<a href="#sec-9">ตัวละคร: opal</a>
-<a href="#sec-10">ตัวละคร: pearl</a>
-<a href="#sec-11">ตัวละคร: sapphire</a>
-<a href="#sec-12">ตัวละคร: shadow</a>
-<a href="#sec-13">สถานที่: boon-archive</a>
-<a href="#sec-14">สถานที่: conservatory</a>
-<a href="#sec-15">สถานที่: cracked-mirror-plaza</a>
-<a href="#sec-16">สถานที่: obsidian-manor</a>
-<a href="#sec-17">สถานที่: sapphire-garden</a>
-<a href="#sec-18">ดัชนีตอน (Episodes)</a>
-<a href="#sec-19">ความต่อเนื่อง (Continuity)</a>
+<a href="#cast-overview">ทำเนียบตัวละคร (8)</a>
+<a href="#char-citrine">ตัวละคร: citrine</a>
+<a href="#char-collector">ตัวละคร: collector</a>
+<a href="#char-garnet">ตัวละคร: garnet</a>
+<a href="#char-obsidian">ตัวละคร: obsidian</a>
+<a href="#char-opal">ตัวละคร: opal</a>
+<a href="#char-pearl">ตัวละคร: pearl</a>
+<a href="#char-sapphire">ตัวละคร: sapphire</a>
+<a href="#char-shadow">ตัวละคร: shadow</a>
+<a href="#sec-14">สถานที่: boon-archive</a>
+<a href="#sec-15">สถานที่: conservatory</a>
+<a href="#sec-16">สถานที่: cracked-mirror-plaza</a>
+<a href="#sec-17">สถานที่: obsidian-manor</a>
+<a href="#sec-18">สถานที่: sapphire-garden</a>
+<a href="#sec-19">ดัชนีตอน (Episodes)</a>
+<a href="#sec-20">ความต่อเนื่อง (Continuity)</a>
 </nav>
 <main>
-<div class="topbar"><a class="primary" href="../../index.html">← แดชบอร์ด</a><span class="spacer"></span><a class="" href="episodes/ep01/output/review.html">ตอนแรก →</a></div>
+<div class="topbar"><a class="primary" href="../../index.html">← แดชบอร์ด</a><span class="spacer"></span><a class="" href="#" data-print="1">🖨️ พิมพ์ / PDF</a><a class="" href="episodes/ep01/output/review.html">ตอนแรก →</a></div>
 <header class="top"><h1>Series Bible — sapphire-heirs</h1><p>ไบเบิลซีรีส์ทั้งหมดสำหรับตรวจทาน</p></header>
 <section id="sec-0"><h1>Series Concept</h1>
 <ul>
@@ -328,7 +362,8 @@ nav a.hidden { display:none; }
 <circle cx="133.8" cy="133.8" r="44" fill="#e6f1fb" stroke="#0c447c" stroke-width="2"/>
 <text x="133.8" y="138.8" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#0c447c">ผู้สะสม</text>
 </svg></div></section>
-<section id="sec-5"><h1>ตัวละคร: ซิทริน เดอ วาลัวร์ (Citrine de Valoir) — ชื่อเล่น "ซิทริน"</h1>
+<section id="cast-overview"><h1>ทำเนียบตัวละคร</h1><p class='sub'>8 ตัวละคร · กดการ์ดเพื่อไปยังประวัติเต็ม</p><div class='castgrid'><a class='castcard' href='#char-citrine' style='--h:236'><span class='avatar'>ซ</span><span><span class='nm'>ซิทริน เดอ วาลัวร์</span><br><span class='rl'>คู่แข่งและผู้มาสู่ขอที่น่าสงสัย ทายาทเรือนซิทร</span></span></a><a class='castcard' href='#char-collector' style='--h:145'><span class='avatar'>ผ</span><span><span class='nm'>ผู้สะสม</span><br><span class='rl'>มาสเตอร์มายด์ผู้นำสมาคมวงกลวง (the Hollow Circ</span></span></a><a class='castcard' href='#char-garnet' style='--h:25'><span class='avatar'>ก</span><span><span class='nm'>การ์เน็ต</span><br><span class='rl'>อัศวินคู่ใจของนิล (ออบซิเดียน) ทายาทเรือนการ์เ</span></span></a><a class='castcard' href='#char-obsidian' style='--h:351'><span class='avatar'>อ</span><span><span class='nm'>ออบซิเดียน เธิร์น</span><br><span class='rl'>พระเอก / ทายาทเรือนออบซิเดียน / ผู้ถูกคำสาปสิบ</span></span></a><a class='castcard' href='#char-opal' style='--h:356'><span class='avatar'>เ</span><span><span class='nm'>เมจิสเตอร์ โอปอล</span><br><span class='rl'>ปราชญ์เฒ่าผู้ดูแลหอจดหมายเหตุพร (Archive of Bo</span></span></a><a class='castcard' href='#char-pearl' style='--h:282'><span class='avatar'>ม</span><span><span class='nm'>มุก</span><br><span class='rl'>เพื่อนซี้คนสนิทของแซฟเฟียร์ ทายาทเรือนเพิร์ลแห</span></span></a><a class='castcard' href='#char-sapphire' style='--h:356'><span class='avatar'>แ</span><span><span class='nm'>แซฟเฟียร์ แวร์ลีน</span><br><span class='rl'>นางเอก / ทายาทเรือนแซฟไฟร์ / ผู้มีพลัง &quot;ถอน (t</span></span></a><a class='castcard' href='#char-shadow' style='--h:163'><span class='avatar'>เ</span><span><span class='nm'>เงา</span><br><span class='rl'>เงามีชีวิตของนิล (ออบซิเดียน) เป็น quasi-chara</span></span></a></div></section>
+<section id="char-citrine"><h1>ตัวละคร: ซิทริน เดอ วาลัวร์ (Citrine de Valoir) — ชื่อเล่น "ซิทริน"</h1>
 <ul>
 <li><strong>บทบาท:</strong> คู่แข่งและผู้มาสู่ขอที่น่าสงสัย ทายาทเรือนซิทรินแห่ง "สิบสองเรือนอัญมณี" เป็น foil ของนิล (ออบซิเดียน) — แสงสว่างเย้ายวนที่ตัดกับเงามืดเก็บงำ</li>
 <li><strong>อายุ:</strong> 19 ปี</li>
@@ -346,7 +381,7 @@ nav a.hidden { display:none; }
 </ul>
 <h2>prompt tokens (อังกฤษ — ต่อท้ายทุก prompt ที่มีตัวนี้)</h2>
 <pre><code>Citrine de Valoir, 19yo young man, tall elegant, wavy golden-blond hair, honey-amber eyes, charming confident smile, beauty mark near lips, gold-and-cream aristocratic attire with jewelry; faint golden shimmer of light/illusion magic</code></pre></section>
-<section id="sec-6"><h1>ตัวละคร: ผู้สะสม (the Collector) — ชื่อเล่น "ผู้สะสม"</h1>
+<section id="char-collector"><h1>ตัวละคร: ผู้สะสม (the Collector) — ชื่อเล่น "ผู้สะสม"</h1>
 <ul>
 <li><strong>บทบาท:</strong> มาสเตอร์มายด์ผู้นำสมาคมวงกลวง (the Hollow Circle) ตัวร้ายหลักของซีซัน 1 ผู้ก่อ "คืนกระจกร้าว" และล่าตัวแซฟเฟียร์เพื่อใช้พลัง "ถอน" ปล้นพรประจำสายของทั้งแผ่นดิน</li>
 <li><strong>อายุ:</strong> — (ปิดลับ)</li>
@@ -364,7 +399,7 @@ nav a.hidden { display:none; }
 </ul>
 <h2>prompt tokens (อังกฤษ — ต่อท้ายทุก prompt ที่มีตัวนี้)</h2>
 <pre><code>the Collector (antagonist, true identity hidden), tall figure in a hollow-eyed cracked porcelain mask, dark elegant high-collared cloak, black gloved hands, a chain of small dark orbs (stolen boons) at the belt; face never revealed, calm menacing posture</code></pre></section>
-<section id="sec-7"><h1>ตัวละคร: การ์เน็ต (Garnet) — ชื่อเล่น "การ์เน็ต"</h1>
+<section id="char-garnet"><h1>ตัวละคร: การ์เน็ต (Garnet) — ชื่อเล่น "การ์เน็ต"</h1>
 <ul>
 <li><strong>บทบาท:</strong> อัศวินคู่ใจของนิล (ออบซิเดียน) ทายาทเรือนการ์เน็ตแห่ง "สิบสองเรือนอัญมณี" ทำหน้าที่ผู้คุ้มกันและ deadpan straight-man ที่คอยทรงตัวให้กับความวุ่นวายรอบข้าง</li>
 <li><strong>อายุ:</strong> 22 ปี</li>
@@ -382,7 +417,7 @@ nav a.hidden { display:none; }
 </ul>
 <h2>prompt tokens (อังกฤษ — ต่อท้ายทุก prompt ที่มีตัวนี้)</h2>
 <pre><code>Garnet, 22yo man, tall and broad-shouldered, short cropped dark-red hair, maroon eyes, stoic square-jawed handsome face, small scar on chin, garnet-red knight's light armor and uniform with House Garnet brooch</code></pre></section>
-<section id="sec-8"><h1>ตัวละคร: ออบซิเดียน เธิร์น (Obsidian Thorne) — ชื่อเล่น "นิล"</h1>
+<section id="char-obsidian"><h1>ตัวละคร: ออบซิเดียน เธิร์น (Obsidian Thorne) — ชื่อเล่น "นิล"</h1>
 <ul>
 <li><strong>บทบาท:</strong> พระเอก / ทายาทเรือนออบซิเดียน / ผู้ถูกคำสาปสิบปี / พรสาย "เงา (Shadow)"</li>
 <li><strong>อายุ:</strong> 18</li>
@@ -413,7 +448,7 @@ nav a.hidden { display:none; }
 <p>จาก "อย่ามาหวังดี เดี๋ยวก็ผิดหวัง (ปิดกั้น)" → ยอมเปิดใจให้แซฟเฟียร์ช่วย → เมื่อรู้ว่าเธอเสี่ยงชีวิต/เคยช่วยเขามาตลอด เขาเปลี่ยนจาก "ผู้รอรับการช่วย" เป็น "ผู้ปกป้องเธอกลับ" → เรียนรู้จะอยู่กับคำสาปและคุมเงาได้ด้วยตัวเอง สุดท้ายยอมให้เธอปลดมันแม้ต้องแลกพลังเธอ — และเลือกอยู่เคียงข้างเธอในฐานะคู่หู</p>
 <h2>prompt tokens (อังกฤษ — ต่อท้ายทุก prompt ที่มีตัวนี้)</h2>
 <pre><code>Obsidian "Nil" (hero), 18yo young man, tall lean, pale skin, messy medium-length black hair with faint violet sheen partly over one eye, sharp dark grey-violet eyes with prominent dark under-eye circles (insomniac), high-collared black-and-violet coat of House Obsidian, always carrying an antique warm-glowing lantern; his shadow is unnaturally dark and alive, moving slightly out of sync with him</code></pre></section>
-<section id="sec-9"><h1>ตัวละคร: เมจิสเตอร์ โอปอล (Magister Opal) — ชื่อเล่น "เมจิสเตอร์"</h1>
+<section id="char-opal"><h1>ตัวละคร: เมจิสเตอร์ โอปอล (Magister Opal) — ชื่อเล่น "เมจิสเตอร์"</h1>
 <ul>
 <li><strong>บทบาท:</strong> ปราชญ์เฒ่าผู้ดูแลหอจดหมายเหตุพร (Archive of Boons) แห่งเซเลสเทีย เป็นที่ปรึกษาและแหล่งความรู้ของเหล่าทายาท ผู้รู้เศษเสี้ยวตำนาน "คืนกระจกร้าว"</li>
 <li><strong>อายุ:</strong> ราว 60 ปลายๆ</li>
@@ -431,7 +466,7 @@ nav a.hidden { display:none; }
 </ul>
 <h2>prompt tokens (อังกฤษ — ต่อท้ายทุก prompt ที่มีตัวนี้)</h2>
 <pre><code>Magister Opal, ~60s old scholar man, wild grey-white hair with iridescent opal streaks, round spectacles, opal-grey scholar robes, ink-stained fingers, eccentric kindly expression, carrying old books</code></pre></section>
-<section id="sec-10"><h1>ตัวละคร: มุก (Pearl) — ชื่อเล่น "มุก" ("Mook")</h1>
+<section id="char-pearl"><h1>ตัวละคร: มุก (Pearl) — ชื่อเล่น "มุก" ("Mook")</h1>
 <ul>
 <li><strong>บทบาท:</strong> เพื่อนซี้คนสนิทของแซฟเฟียร์ ทายาทเรือนเพิร์ลแห่ง "สิบสองเรือนอัญมณี" เป็นทั้ง comic relief และหัวใจทางอารมณ์ของเรื่อง พยานปากเอกผู้ยืนยันได้ว่าความทรงจำของนิลและแซฟเฟียร์ "ถูกลบ" ไปจริง</li>
 <li><strong>อายุ:</strong> 17 ปี</li>
@@ -449,7 +484,7 @@ nav a.hidden { display:none; }
 </ul>
 <h2>prompt tokens (อังกฤษ — ต่อท้ายทุก prompt ที่มีตัวนี้)</h2>
 <pre><code>Pearl "Mook", 17yo girl, soft pearl-pink wavy short bob, big warm hazel eyes, round friendly freckled face, cheerful expression, House Pearl white-and-rose academy uniform, pearl earrings; faint soft white glow when sensing truth</code></pre></section>
-<section id="sec-11"><h1>ตัวละคร: แซฟเฟียร์ แวร์ลีน (Sapphire Verlaine) — ชื่อเล่น "ฟ้า"</h1>
+<section id="char-sapphire"><h1>ตัวละคร: แซฟเฟียร์ แวร์ลีน (Sapphire Verlaine) — ชื่อเล่น "ฟ้า"</h1>
 <ul>
 <li><strong>บทบาท:</strong> นางเอก / ทายาทเรือนแซฟไฟร์ / ผู้มีพลัง "ถอน (the Draw)"</li>
 <li><strong>อายุ:</strong> 17</li>
@@ -480,7 +515,7 @@ nav a.hidden { display:none; }
 <p>จาก "ฉันจะช่วยนายให้ได้ (ยึดติด/พิสูจน์ตัว)" → ยอมรับว่าบางอย่างถอนไม่ได้ และการช่วยที่แท้คือการอยู่เคียงข้าง → สุดท้ายเลือกสละพลังส่วนหนึ่ง (สิ่งที่ทำให้เธอ "มีค่า/ถูกล่า") เพื่อปลดปล่อยทั้งนิลและตัวเอง — เข้าใจว่าคุณค่าเธอไม่เคยอยู่ที่พลัง</p>
 <h2>prompt tokens (อังกฤษ — ต่อท้ายทุก prompt ที่มีตัวนี้)</h2>
 <pre><code>Sapphire (heroine), 17yo girl, fair rosy skin, long wavy waist-length deep sapphire-blue hair half-up with a silver hairpin, large bright sapphire-blue eyes, small beauty mark under left eye, gentle determined expression, slim, House Sapphire blue-and-silver academy uniform, thin silver-trimmed drawing gloves with a sapphire gem on back of hand; when using her power: glowing blue irises and luminous blue threads from her fingertips</code></pre></section>
-<section id="sec-12"><h1>ตัวละคร: เงา (the Shadow) — ชื่อเล่น "เงา"</h1>
+<section id="char-shadow"><h1>ตัวละคร: เงา (the Shadow) — ชื่อเล่น "เงา"</h1>
 <ul>
 <li><strong>บทบาท:</strong> เงามีชีวิตของนิล (ออบซิเดียน) เป็น quasi-character ปากเสีย ทำหน้าที่ทั้งมุกตลกประจำเรื่องและเครื่องวัดปริศนา — เพราะมัน "รู้เห็น" เหตุการณ์ในคืนกระจกร้าว และจำแซฟเฟียร์ได้</li>
 <li><strong>อายุ:</strong> —</li>
@@ -498,7 +533,7 @@ nav a.hidden { display:none; }
 </ul>
 <h2>prompt tokens (อังกฤษ — ต่อท้ายทุก prompt ที่มีตัวนี้)</h2>
 <pre><code>the Shadow (Obsidian's sentient living shadow), a pure pitch-black humanoid silhouette, sometimes shrinking to a small childlike form, with two pale glowing violet-white eyes, expressive and sassy, able to detach and stretch away from Obsidian</code></pre></section>
-<section id="sec-13"><h1>สถานที่: หอจดหมายเหตุพร (the Boon Archive)</h1>
+<section id="sec-14"><h1>สถานที่: หอจดหมายเหตุพร (the Boon Archive)</h1>
 <h2>รายละเอียดล็อก (ไทย)</h2>
 <p>หอสมุดต้องห้ามใต้ดิน เก็บรวบรวมตำนานพร คำสาป และบันทึกลับเกี่ยวกับ "พรประจำสาย" ของสิบสองเรือน เป็นอาณาเขตของ "เมจิสเตอร์โอปอล" ผู้ดูแล และเป็นที่ที่ตัวละครค้นพบเบาะแสเกี่ยวกับ "คืนกระจกร้าว"</p>
 <p>องค์ประกอบที่ต้องล็อกเพื่อความต่อเนื่อง:</p>
@@ -516,7 +551,7 @@ nav a.hidden { display:none; }
 <ul>
 <li>(ผู้ใช้จะ gen รูปอ้างอิงแล้ววางใน refs/locations/)</li>
 </ul></section>
-<section id="sec-14"><h1>สถานที่: สถาบันเรือนเซเลสเทีย (the Selestian Conservatory of Heirs)</h1>
+<section id="sec-15"><h1>สถานที่: สถาบันเรือนเซเลสเทีย (the Selestian Conservatory of Heirs)</h1>
 <h2>รายละเอียดล็อก (ไทย)</h2>
 <p>สถาบันหลวงกลางเมืองหลวงเวียลัวร์ ที่รวมทายาทจากทั้ง "สิบสองเรือนอัญมณี" มาเรียนรู้การใช้ "พรประจำสาย" ของตน เป็นศูนย์กลางของเรื่องและเป็นฉากคอมเมดี้กลางวันเป็นหลัก บรรยากาศโรงเรียนขุนนางหรูหราจัดจ้าน เต็มไปด้วยความวุ่นวายของวัยรุ่นชนชั้นสูง</p>
 <p>องค์ประกอบที่ต้องล็อกเพื่อความต่อเนื่อง:</p>
@@ -534,7 +569,7 @@ nav a.hidden { display:none; }
 <ul>
 <li>(ผู้ใช้จะ gen รูปอ้างอิงแล้ววางใน refs/locations/)</li>
 </ul></section>
-<section id="sec-15"><h1>สถานที่: ลานกระจกร้าว (the Cracked Mirror Plaza)</h1>
+<section id="sec-16"><h1>สถานที่: ลานกระจกร้าว (the Cracked Mirror Plaza)</h1>
 <h2>รายละเอียดล็อก (ไทย)</h2>
 <p>ลานพิธีร้างที่ถูกผนึกปิดตาย สถานที่เกิดเหตุการณ์ "คืนกระจกร้าว" เมื่อสิบปีก่อน ที่พิธีถอนเงาล้มเหลวครั้งใหญ่ เป็นฉากสำคัญของจุดไคลแม็กซ์ความทรงจำ (ep14–15) บรรยากาศหลอน-เศร้า เหมือนเวลาหยุดนิ่ง</p>
 <p>องค์ประกอบที่ต้องล็อกเพื่อความต่อเนื่อง:</p>
@@ -552,7 +587,7 @@ nav a.hidden { display:none; }
 <ul>
 <li>(ผู้ใช้จะ gen รูปอ้างอิงแล้ววางใน refs/locations/)</li>
 </ul></section>
-<section id="sec-16"><h1>สถานที่: หอเงา / คฤหาสน์ออบซิเดียน (the Umbral Hall / Obsidian Manor)</h1>
+<section id="sec-17"><h1>สถานที่: หอเงา / คฤหาสน์ออบซิเดียน (the Umbral Hall / Obsidian Manor)</h1>
 <h2>รายละเอียดล็อก (ไทย)</h2>
 <p>คฤหาสน์โกธิคสีดำ-ม่วงของ "นิล" ทายาทเรือนแห่งเงา ตั้งสง่าทะมึนแต่แฝงความอบอุ่นด้วยแสงไฟ เป็นที่อยู่ส่วนตัวของนิลและสะท้อนปมในใจของเขา</p>
 <p>องค์ประกอบที่ต้องล็อกเพื่อความต่อเนื่อง:</p>
@@ -569,7 +604,7 @@ nav a.hidden { display:none; }
 <ul>
 <li>(ผู้ใช้จะ gen รูปอ้างอิงแล้ววางใน refs/locations/)</li>
 </ul></section>
-<section id="sec-17"><h1>สถานที่: สวนถอน เรือนแซฟไฟร์ (the Drawing Garden, House Sapphire estate)</h1>
+<section id="sec-18"><h1>สถานที่: สวนถอน เรือนแซฟไฟร์ (the Drawing Garden, House Sapphire estate)</h1>
 <h2>รายละเอียดล็อก (ไทย)</h2>
 <p>สวนในคฤหาสน์ของเรือนแซฟไฟร์ ที่ที่ "แซฟเฟียร์" ตัวเอกใช้พรถอนเงา/เยียวยารักษาคนไข้ เป็นพื้นที่ร่มเย็น สงบ และเยียวยาจิตใจ ตัดกับความวุ่นวายของเนื้อเรื่อง บรรยากาศปลอดภัยและอบอุ่นในแบบสงบนิ่ง</p>
 <p>องค์ประกอบที่ต้องล็อกเพื่อความต่อเนื่อง:</p>
@@ -587,7 +622,7 @@ nav a.hidden { display:none; }
 <ul>
 <li>(ผู้ใช้จะ gen รูปอ้างอิงแล้ววางใน refs/locations/)</li>
 </ul></section>
-<section id="sec-18"><h1>Episodes Index</h1>
+<section id="sec-19"><h1>Episodes Index</h1>
 <blockquote>รายการตอน + สถานะ (อ้าง series_outline.md สำหรับ synopsis เต็ม).<br>สถานะ: ⬜ ยังไม่เริ่ม · 🟡 กำลังทำ · ✅ เสร็จ</blockquote>
 <h2>ซีซัน 1 — "ความช่วยเหลือที่ใช้ไม่ได้"</h2>
 <ul>
@@ -620,7 +655,7 @@ nav a.hidden { display:none; }
 <ul>
 <li>⬜ ดู series_outline.md (โครงย่อ)</li>
 </ul></section>
-<section id="sec-19"><h1>Continuity</h1>
+<section id="sec-20"><h1>Continuity</h1>
 <blockquote>สถานะเนื้อเรื่องสะสม อัปเดตทุกจบตอน (B11).<br>สถานะ ณ จบ ep01 (สตอรีบอร์ดพร้อม รอผู้ใช้วาด/ลงสี)</blockquote>
 <h2>ไทม์ไลน์เหตุการณ์</h2>
 <ul>
@@ -677,6 +712,24 @@ nav a.hidden { display:none; }
   });
   lb.addEventListener('click', function(){ lb.classList.remove('open'); lbimg.src = ''; });
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape'){ lb.classList.remove('open'); lbimg.src=''; } });
+  // copy button on every code block (handy for prompts)
+  document.querySelectorAll('main pre').forEach(function(pre){
+    var w = document.createElement('div'); w.className = 'prewrap';
+    pre.parentNode.insertBefore(w, pre); w.appendChild(pre);
+    var b = document.createElement('button'); b.className = 'copybtn'; b.type = 'button'; b.textContent = 'คัดลอก';
+    w.appendChild(b);
+    b.addEventListener('click', function(){
+      var done = function(){ b.textContent = 'คัดลอกแล้ว ✓'; b.classList.add('ok');
+        setTimeout(function(){ b.textContent = 'คัดลอก'; b.classList.remove('ok'); }, 1400); };
+      var txt = pre.innerText;
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, function(){});
+      else { var r = document.createRange(); r.selectNode(pre); var s = getSelection(); s.removeAllRanges(); s.addRange(r); try{ document.execCommand('copy'); done(); }catch(e){} s.removeAllRanges(); }
+    });
+  });
+  // print / save-as-PDF action in the top bar
+  document.querySelectorAll('[data-print]').forEach(function(a){
+    a.addEventListener('click', function(e){ e.preventDefault(); window.print(); });
+  });
 })();
 </script>
 </body>

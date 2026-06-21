@@ -250,6 +250,39 @@ nav a.hidden {{ display:none; }}
   align-items:center; justify-content:center; z-index:50; cursor:zoom-out; padding:30px; }}
 .lightbox.open {{ display:flex; }}
 .lightbox img {{ max-width:95%; max-height:95%; border-radius:8px; box-shadow:0 10px 40px rgba(0,0,0,.5); }}
+/* --- dialogue speaker chips --- */
+.dlg {{ margin:4px 0; font-size:13.5px; }}
+.dlg .who {{ display:inline-block; font-size:11.5px; font-weight:700; padding:1px 9px; border-radius:20px;
+  margin-right:7px; background:hsl(var(--h),70%,94%); color:hsl(var(--h),48%,30%); border:1px solid hsl(var(--h),45%,82%); }}
+/* --- character chip row (episode cast) --- */
+.castrow {{ display:flex; flex-wrap:wrap; gap:8px; margin:8px 0 2px; }}
+.chip {{ display:inline-flex; align-items:center; gap:7px; font-size:13px; padding:4px 13px; border-radius:20px;
+  background:hsl(var(--h),70%,95%); color:hsl(var(--h),48%,30%); border:1px solid hsl(var(--h),45%,82%); }}
+.chip .cnt {{ font-size:11px; opacity:.65; }}
+/* --- cast overview grid (bible) --- */
+.castgrid {{ display:grid; grid-template-columns:repeat(auto-fill,minmax(155px,1fr)); gap:12px; margin-top:8px; }}
+.castcard {{ display:flex; align-items:center; gap:11px; text-decoration:none; color:#222a44;
+  border:1px solid #e6e8f0; border-radius:12px; padding:10px 12px; background:#fff; transition:.15s; }}
+.castcard:hover {{ border-color:hsl(var(--h),50%,70%); box-shadow:0 5px 16px rgba(20,24,60,.1); transform:translateY(-1px); }}
+.avatar {{ flex:0 0 38px; width:38px; height:38px; border-radius:50%; display:flex; align-items:center;
+  justify-content:center; font-weight:700; font-size:16px; color:#fff; background:hsl(var(--h),50%,52%); }}
+.castcard .nm {{ font-size:14px; font-weight:600; line-height:1.25; }}
+.castcard .rl {{ font-size:11.5px; color:var(--muted); }}
+/* --- copy buttons on code blocks --- */
+.prewrap {{ position:relative; }}
+.copybtn {{ position:absolute; top:8px; right:8px; font-size:11.5px; padding:3px 11px; border-radius:7px;
+  border:1px solid #2f3a66; background:#1a2140; color:#cfe0ff; cursor:pointer; opacity:.85; }}
+.copybtn:hover {{ opacity:1; }}
+.copybtn.ok {{ background:var(--ok,#1f9d6b); border-color:var(--ok,#1f9d6b); color:#fff; }}
+/* --- print / save as PDF --- */
+@media print {{
+  nav, .topbar, .totop, .copybtn, .lightbox {{ display:none !important; }}
+  .wrap {{ display:block; box-shadow:none; max-width:none; }}
+  main {{ padding:0; background:#fff; }}
+  section {{ box-shadow:none; border:1px solid #ddd; break-inside:avoid; }}
+  header.top {{ background:none !important; color:#000; }}
+  header.top h1 {{ color:#000; }}
+}}
 @media(max-width:760px){{ .wrap{{flex-direction:column;}} nav{{width:auto;height:auto;position:static;}}
   main{{padding:20px;}} .topbar{{padding:12px 20px;margin:-20px -20px 16px;}} }}
 </style>
@@ -311,6 +344,24 @@ _SCRIPTS = """<script>
   });
   lb.addEventListener('click', function(){ lb.classList.remove('open'); lbimg.src = ''; });
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape'){ lb.classList.remove('open'); lbimg.src=''; } });
+  // copy button on every code block (handy for prompts)
+  document.querySelectorAll('main pre').forEach(function(pre){
+    var w = document.createElement('div'); w.className = 'prewrap';
+    pre.parentNode.insertBefore(w, pre); w.appendChild(pre);
+    var b = document.createElement('button'); b.className = 'copybtn'; b.type = 'button'; b.textContent = 'คัดลอก';
+    w.appendChild(b);
+    b.addEventListener('click', function(){
+      var done = function(){ b.textContent = 'คัดลอกแล้ว ✓'; b.classList.add('ok');
+        setTimeout(function(){ b.textContent = 'คัดลอก'; b.classList.remove('ok'); }, 1400); };
+      var txt = pre.innerText;
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, function(){});
+      else { var r = document.createRange(); r.selectNode(pre); var s = getSelection(); s.removeAllRanges(); s.addRange(r); try{ document.execCommand('copy'); done(); }catch(e){} s.removeAllRanges(); }
+    });
+  });
+  // print / save-as-PDF action in the top bar
+  document.querySelectorAll('[data-print]').forEach(function(a){
+    a.addEventListener('click', function(e){ e.preventDefault(); window.print(); });
+  });
 })();
 </script>"""
 
@@ -323,7 +374,7 @@ def build_html(title, subtitle, nav_title, nav_sub, parts, topbar="", filter_box
     """parts: list of dicts {label, html}. Returns the full page string."""
     nav_links, sections = [], []
     for idx, p in enumerate(parts):
-        anchor = _slugify_anchor(idx)
+        anchor = p.get("anchor") or _slugify_anchor(idx)
         nav_links.append(f'<a href="#{anchor}">{_html.escape(p["label"])}</a>')
         sections.append(f'<section id="{anchor}">{p["html"]}</section>')
     return _PAGE.format(
@@ -354,11 +405,114 @@ def _topbar(buttons):
             continue
         label, href, cls = b
         cls = (cls + " ").strip()
-        if href:
+        if href == "@print":
+            out.append(f'<a class="{cls}" href="#" data-print="1">{_html.escape(label)}</a>')
+        elif href:
             out.append(f'<a class="{cls}" href="{href}">{_html.escape(label)}</a>')
         else:
             out.append(f'<span class="{cls} disabled" role="link">{_html.escape(label)}</span>')
     return '<div class="topbar">' + "".join(out) + "</div>"
+
+
+def _name_hue(name):
+    """Stable hue (0-359) from a name, for per-character chip/avatar colors."""
+    h = 0
+    for ch in str(name):
+        h = (h * 31 + ord(ch)) & 0xFFFFFFFF
+    return h % 360
+
+
+def _first_heading(text, fallback):
+    for ln in text.splitlines():
+        m = re.match(r"#{1,6}\s+(.+)", ln.strip())
+        if m:
+            return m.group(1).strip().strip("*").strip()
+    return fallback
+
+
+def _char_display_name(text, stem):
+    """Concise character name for a card: strip a leading 'ตัวละคร:' prefix and
+    cut off nickname/English in parentheses or after an em dash."""
+    h = _first_heading(text, stem)
+    h = re.sub(r"^\s*(ตัวละคร|Character)\s*[:：—\-]\s*", "", h)
+    h = re.split(r"[—(]", h)[0].strip()
+    return h or stem
+
+
+def _short_role(text):
+    """A one-line role/power for the cast overview card."""
+    for key in ("บทบาท", "ตำแหน่ง", "พลัง", "Role"):
+        m = re.search(rf"{key}[)\s]*[:：*]+\s*\**\s*([^\n*]+)", text)
+        if m:
+            v = m.group(1).strip(" *:：·-—")
+            if v:
+                return v[:46]
+    m = _BOLD_RE.search(text)
+    return (m.group(1).strip()[:46] if m else "")
+
+
+def _cast_overview_part(char_files):
+    """Quick-scan grid of every character (monogram avatar + role) linking to
+    each character's full section below. char_files: list of (stem, path)."""
+    cards = []
+    for stem, path in char_files:
+        text = _read(path)
+        if not text.strip():
+            continue
+        name = _char_display_name(text, stem)
+        role = _short_role(text)
+        mono = (name or stem)[:1]
+        hue = _name_hue(name)
+        cards.append(
+            f"<a class='castcard' href='#char-{_html.escape(stem)}' style='--h:{hue}'>"
+            f"<span class='avatar'>{_html.escape(mono)}</span>"
+            f"<span><span class='nm'>{_html.escape(name)}</span>"
+            f"{('<br><span class=' + chr(39) + 'rl' + chr(39) + '>' + _html.escape(role) + '</span>') if role else ''}"
+            f"</span></a>"
+        )
+    if not cards:
+        return None
+    html = ("<h1>ทำเนียบตัวละคร</h1>"
+            f"<p class='sub'>{len(cards)} ตัวละคร · กดการ์ดเพื่อไปยังประวัติเต็ม</p>"
+            f"<div class='castgrid'>{''.join(cards)}</div>")
+    return {"label": f"ทำเนียบตัวละคร ({len(cards)})", "html": html, "anchor": "cast-overview"}
+
+
+def _episode_cast_part(edir):
+    """Chip row of characters appearing in this episode (from panels.json),
+    each colored to match its dialogue speaker chip."""
+    pj = edir / "panels.json"
+    if not pj.exists():
+        return None
+    try:
+        panels = json.loads(pj.read_text(encoding="utf-8"))
+    except (ValueError, OSError):
+        return None
+    if not isinstance(panels, list):
+        return None
+    counts, order = {}, []
+    for p in panels:
+        if not isinstance(p, dict):
+            continue
+        for c in p.get("characters", []) or []:
+            c = str(c).strip()
+            if not c:
+                continue
+            if c not in counts:
+                order.append(c)
+                counts[c] = 0
+            counts[c] += 1
+    if not order:
+        return None
+    chips = "".join(
+        f"<span class='chip' style='--h:{_name_hue(c)}'>{_html.escape(c)}"
+        f"<span class='cnt'>{counts[c]} ช่อง</span></span>"
+        for c in order
+    )
+    html = ("<h1>ตัวละครในตอนนี้</h1>"
+            f"<p class='sub'>{len(order)} ตัวละคร · ตัวเลข = จำนวนช่องที่ปรากฏ</p>"
+            f"<div class='castrow'>{chips}</div>")
+    return {"label": f"ตัวละครในตอนนี้ ({len(order)})", "html": html}
 
 
 def _read(path):
@@ -433,7 +587,8 @@ def _panels_gallery_part(edir):
                 imgs.append(f"<div class='ph'>{tag} — ยังไม่ได้ gen</div>")
         head = f"{p.get('id', '')} · {p.get('camera', '')}"
         dlg = "".join(
-            f"<div class='dlg'><b>{_html.escape(str(d.get('speaker', '')))}:</b> {_html.escape(str(d.get('text', '')))}</div>"
+            f"<div class='dlg'><span class='who' style='--h:{_name_hue(d.get('speaker', ''))}'>"
+            f"{_html.escape(str(d.get('speaker', '')))}</span> {_html.escape(str(d.get('text', '')))}</div>"
             for d in p.get("dialogue", []) if isinstance(d, dict)
         )
         cards.append(
@@ -468,9 +623,14 @@ def build_series_review(slug=None, root=".", config=None):
     if g:
         parts.append(g)
 
-    for path in sorted((sdir / "characters").glob("*.md")):
-        p = _part_from_md(f"ตัวละคร: {path.stem}", path)
+    char_files = [(path.stem, path) for path in sorted((sdir / "characters").glob("*.md"))]
+    ov = _cast_overview_part(char_files)
+    if ov:
+        parts.append(ov)
+    for stem, path in char_files:
+        p = _part_from_md(f"ตัวละคร: {stem}", path)
         if p:
+            p["anchor"] = f"char-{stem}"
             parts.append(p)
     for path in sorted((sdir / "locations").glob("*.md")):
         p = _part_from_md(f"สถานที่: {path.stem}", path)
@@ -495,6 +655,7 @@ def build_series_review(slug=None, root=".", config=None):
     topbar = _topbar([
         ("← แดชบอร์ด", _href(out, root_p / "index.html"), "primary"),
         None,
+        ("🖨️ พิมพ์ / PDF", "@print", ""),
         ("ตอนแรก →", _href(out, first_ep) if first_ep else None, ""),
     ])
     filter_box = '<input class="filter" type="search" placeholder="🔍 ค้นหาในไบเบิล…" aria-label="ค้นหา">'
@@ -521,6 +682,10 @@ def build_episode_review(ep, slug=None, root=".", config=None):
     p = _part_from_md("เนื้อเรื่อง (Story)", edir / "01_story.md")
     if p:
         parts.append(p)
+
+    cast = _episode_cast_part(edir)
+    if cast:
+        parts.append(cast)
 
     gallery = _panels_gallery_part(edir)
     if gallery:
@@ -559,6 +724,7 @@ def build_episode_review(ep, slug=None, root=".", config=None):
     topbar = _topbar([
         ("← แดชบอร์ด", _href(out, root_p / "index.html"), "primary"),
         ("📖 ไบเบิล", _href(out, bible) if bible.exists() else None, ""),
+        ("🖨️ พิมพ์ / PDF", "@print", ""),
         None,
         ("‹ ตอนก่อน", _href(out, prev_r) if prev_r else None, ""),
         ("ตอนถัดไป ›", _href(out, next_r) if next_r else None, ""),
