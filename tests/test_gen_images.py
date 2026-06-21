@@ -8,9 +8,17 @@ from scripts.gen_images import (
     find_prompts,
     parse_size,
     make_backend,
+    _encode_prompt,
     _extract_gemini_image,
     run,
 )
+
+
+def test_encode_prompt_escapes_slash():
+    # regression: "framing/flow" must not create extra URL path segments (Pollinations 404)
+    enc = _encode_prompt("a study — framing/flow only")
+    assert "/" not in enc
+    assert "%2F" in enc
 
 
 def test_prompt_text_drops_attach_refs(tmp_path):

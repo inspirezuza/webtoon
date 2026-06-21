@@ -207,7 +207,7 @@ hr {{ border:none; border-top:1px solid #e1e4ef; margin:22px 0; }}
   padding:2px 9px; border-radius:20px; vertical-align:middle; margin-left:8px; }}
 .pcard {{ border:1px solid #e6e8f0; border-radius:12px; padding:14px 16px; margin:0 0 16px; background:var(--soft); }}
 .pcard h3 {{ margin:0 0 10px; }}
-.pgrid {{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:10px; }}
+.pgrid {{ display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:12px; margin-bottom:10px; }}
 .pgrid figure {{ margin:0; }}
 .pgrid img {{ width:100%; height:auto; border-radius:8px; border:1px solid #dfe2ee; display:block; background:#fff; }}
 .pgrid figcaption {{ font-size:12px; color:var(--muted); margin-top:4px; text-align:center; }}
@@ -294,13 +294,18 @@ def _panels_gallery_part(edir):
 
     any_img = False
     cards = ["<h1>สตอรีบอร์ด (ภาพ)</h1>",
-             "<p class='sub'>รูปจะปรากฏอัตโนมัติเมื่อ gen แล้ว (scripts.gen_images_gemini) · ช่องว่าง = ยังไม่ได้ gen</p>"]
+             "<p class='sub'>รูปจะปรากฏอัตโนมัติเมื่อ gen แล้ว (scripts.gen_images) · ช่องว่าง = ยังไม่ได้ gen</p>"]
     for p in panels:
         if not isinstance(p, dict):
             continue
+        # ก้างปลา is derived from the panel id (02_fishbone/<id>.png)
+        pid = str(p.get("id", "")).strip()
+        fishbone_rel = f"02_fishbone/{pid}.png" if pid else None
+        slots = [(fishbone_rel, "ก้างปลา"),
+                 (p.get("layout3d"), "บล็อก 3D"),
+                 (p.get("background"), "ฉากหลัง")]
         imgs = []
-        for field, tag in (("background", "ฉากหลัง"), ("layout3d", "บล็อก 3D")):
-            rel = p.get(field)
+        for rel, tag in slots:
             if not rel:
                 continue
             if (edir / rel).exists():

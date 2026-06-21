@@ -90,6 +90,12 @@ def parse_size(text):
 # --------------------------------------------------------------------------- #
 # backends: each returns raw image bytes for a prompt
 # --------------------------------------------------------------------------- #
+def _encode_prompt(prompt):
+    # safe='' so that '/' (e.g. "framing/flow") is encoded as %2F instead of
+    # being treated as a path separator — otherwise Pollinations 404s.
+    return quote(prompt, safe="")
+
+
 def gen_pollinations(prompt, size=(1024, 1024), model="flux", seed=None,
                      nologo=False, timeout=180):
     import requests  # lazy so --dry-run needs no deps
@@ -101,7 +107,7 @@ def gen_pollinations(prompt, size=(1024, 1024), model="flux", seed=None,
         params["seed"] = seed
     if nologo:
         params["nologo"] = "true"
-    resp = requests.get(POLLINATIONS_URL.format(prompt=quote(prompt)),
+    resp = requests.get(POLLINATIONS_URL.format(prompt=_encode_prompt(prompt)),
                         params=params, timeout=timeout)
     if resp.status_code == 429:
         raise RateLimited(resp.text[:200])
