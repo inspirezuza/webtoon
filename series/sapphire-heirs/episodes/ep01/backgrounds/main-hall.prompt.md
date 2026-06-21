@@ -1,0 +1,4 @@
+Vast interior marble main hall of the Selestian Conservatory of Heirs, towering cream-and-gold marble columns rising into a high vaulted ceiling, polished reflecting marble floor mirroring the architecture, a grand sweeping double staircase at the back, enormous jewel-toned stained-glass windows each bearing a crest of the Twelve Houses casting rainbow-gem light across the floor, jeweled gas lamps glowing along the galleries, ornate Victorian-fantasy detailing, bright warm daytime ambiance, empty scene, no characters, no figures, consistent webtoon manhwa art style, clean crisp line art, soft cel shading, jewel-tone palette, cinematic soft lighting, romance-fantasy court setting, high detail
+
+style: consistent webtoon manhwa art style, clean crisp line art, soft cel shading, jewel-tone palette, cinematic soft lighting, romance-fantasy court setting, high detail, vertical webtoon panel composition
+attach refs: refs/locations/conservatory

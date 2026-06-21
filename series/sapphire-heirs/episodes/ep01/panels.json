@@ -1,1 +1,201 @@
-[]
+[
+  {
+    "id": "p01",
+    "location": "สถาบันเรือน — ภายนอก เช้า",
+    "characters": ["crowd"],
+    "camera": "extreme wide establishing, slight aerial",
+    "action": "ภาพเปิดกว้างของสถาบันเรือนเซเลสเทียยามเช้า หอคอยยอดแหลม ธงสิบสองเรือนปลิว นักเรียนทายาททยอยเข้า",
+    "dialogue": [{ "speaker": "บรรยาย", "text": "สถาบันเรือนเซเลสเทีย — ที่ที่ทายาทสิบสองเรือนอัญมณีมาเรียนใช้ 'พรประจำสาย' ของตน" }],
+    "layout3d": "layouts3d/p01.png",
+    "background": "backgrounds/conservatory-exterior.png",
+    "refs": ["refs/locations/conservatory-exterior"]
+  },
+  {
+    "id": "p02",
+    "location": "โถงกลางหินอ่อน",
+    "characters": ["แซฟเฟียร์"],
+    "camera": "medium tracking, follow from behind",
+    "action": "แซฟเฟียร์เดินก้มหน้าในชุดนักเรียนเรือนแซฟไฟร์ พยายามกลมกลืนกับฝูงชน",
+    "dialogue": [{ "speaker": "แซฟเฟียร์ (คิด)", "text": "เป้าหมายวันแรก: ไม่เด่น ไม่เป็นข่าว ไม่มีใครจำหน้าได้" }],
+    "layout3d": "layouts3d/p02.png",
+    "background": "backgrounds/main-hall.png",
+    "refs": ["refs/characters/sapphire.turnaround", "refs/outfits/sapphire-academy-uniform"]
+  },
+  {
+    "id": "p03",
+    "location": "โถงกลางหินอ่อน",
+    "characters": ["crowd"],
+    "camera": "wide, lively hall",
+    "action": "ทายาทร่วมรุ่นอวดพรกันกลางโถง คนหนึ่งจุดไฟในฝ่ามือ อีกคนเรียกสายลมหมุนกลีบดอกไม้ — ปูว่าการอวดพรเป็นเรื่องปกติที่นี่",
+    "dialogue": [{ "speaker": "ทายาท", "text": "ดูพรสายฉันสิ! ปีนี้ตื่นแล้วนะ" }],
+    "layout3d": "layouts3d/p03.png",
+    "background": "backgrounds/main-hall.png",
+    "refs": ["refs/locations/main-hall"]
+  },
+  {
+    "id": "p04",
+    "location": "โถงกลางหินอ่อน",
+    "characters": ["แซฟเฟียร์", "นักเรียนซุบซิบ"],
+    "camera": "close on gossiping pair, Sapphire soft-focus behind",
+    "action": "นักเรียนสองคนซุบซิบมองแซฟเฟียร์ด้วยสายตาสมเพช เธอได้ยิน หน้าเฉยแต่ค่อยๆ กำมือ",
+    "dialogue": [
+      { "speaker": "นักเรียน", "text": "นั่นเรือนแซฟไฟร์ที่เสื่อมแล้วนี่... พรถอน ใช้กับตัวเองไม่ได้ น่าสงสารเนอะ" },
+      { "speaker": "แซฟเฟียร์ (คิด)", "text": "...ชินแล้ว" }
+    ],
+    "layout3d": "layouts3d/p04.png",
+    "background": "backgrounds/main-hall.png",
+    "refs": ["refs/characters/sapphire.expressions"]
+  },
+  {
+    "id": "p05",
+    "location": "โถงกลางหินอ่อน",
+    "characters": ["ทายาทใหม่", "เหยื่อ", "crowd"],
+    "camera": "dynamic dutch angle, dark burst",
+    "action": "ทายาทใหม่คุมพรไม่อยู่ พิษเวทย์สีดำพุ่งระเบิดใส่เพื่อนข้างๆ จนล้มลง เกล็ดเวทย์ดำลามขึ้นตามตัว",
+    "dialogue": [{ "speaker": "SFX", "text": "ฉวับ!! — ระวัง!" }],
+    "layout3d": "layouts3d/p05.png",
+    "background": "backgrounds/main-hall.png",
+    "refs": ["refs/locations/main-hall"]
+  },
+  {
+    "id": "p06",
+    "location": "โถงกลางหินอ่อน",
+    "characters": ["เหยื่อ", "crowd"],
+    "camera": "high overhead, victim center in ring of panic",
+    "action": "เหยื่อชักกระตุก เกล็ดเวทย์ดำลามทั่วตัว ฝูงชนล้อมแตกตื่นแต่ไม่มีใครกล้าแตะ",
+    "dialogue": [
+      { "speaker": "นักเรียน", "text": "เรียกหมอเรือนเอเมอรัลด์เร็ว!" },
+      { "speaker": "นักเรียน", "text": "ไม่ทันแล้ว พิษมันลามเร็วเกิน!" }
+    ],
+    "layout3d": "layouts3d/p06.png",
+    "background": "backgrounds/main-hall.png",
+    "refs": []
+  },
+  {
+    "id": "p07",
+    "location": "โถงกลางหินอ่อน",
+    "characters": ["แซฟเฟียร์"],
+    "camera": "tight close on her eyes, then on hand pulling glove",
+    "action": "แซฟเฟียร์ลังเลครึ่งวินาที รู้ว่าถ้าช่วย = จบความเงียบ แล้วดึงถุงมือถอนขึ้นมือ",
+    "dialogue": [{ "speaker": "แซฟเฟียร์ (คิด)", "text": "ช่วย...ก็จบเลยนะ ทุกอย่างที่วางแผนไว้ — ...ช่างมันเถอะ" }],
+    "layout3d": "layouts3d/p07.png",
+    "background": "backgrounds/main-hall.png",
+    "refs": ["refs/characters/sapphire.expressions", "refs/props/drawing-gloves"]
+  },
+  {
+    "id": "p08",
+    "location": "โถงกลางหินอ่อน",
+    "characters": ["แซฟเฟียร์", "เหยื่อ"],
+    "camera": "low-angle hero shot, glowing",
+    "action": "แซฟเฟียร์คุกเข่าวางมือบนเหยื่อ ม่านตาเรืองฟ้า เส้นด้ายแสงพันรอบพิษเวทย์ดำ จังหวะเงียบสวยงาม",
+    "dialogue": [{ "speaker": "SFX", "text": "(แสงเรือง... วิ้ง)" }],
+    "layout3d": "layouts3d/p08.png",
+    "background": "backgrounds/main-hall.png",
+    "refs": ["refs/characters/sapphire.turnaround", "refs/props/drawing-gloves"]
+  },
+  {
+    "id": "p09",
+    "location": "โถงกลางหินอ่อน",
+    "characters": ["แซฟเฟียร์", "เหยื่อ"],
+    "camera": "close on gloved hand holding the dark orb",
+    "action": "เธอดึงพิษออกมาเป็นลูกแก้วดำในอุ้งมือ เส้นด้ายฟ้ายังพ่นประกาย เหยื่อหายใจเฮือกแล้วฟื้น",
+    "dialogue": [{ "speaker": "เหยื่อ", "text": "ฮะ... หายใจ... ได้แล้ว" }],
+    "layout3d": "layouts3d/p09.png",
+    "background": "backgrounds/main-hall.png",
+    "refs": ["refs/props/drawn-orb"]
+  },
+  {
+    "id": "p10",
+    "location": "โถงกลางหินอ่อน",
+    "characters": ["แซฟเฟียร์", "crowd"],
+    "camera": "wide, Sapphire centered under stained-glass light, all eyes on her",
+    "action": "ความเงียบกริบ ทุกสายตาในโถงจับจ้องเธอ แสงจากหน้าต่างกระจกสีอัญมณีสาดลงเป็นวงรอบตัวเธอเด่น",
+    "dialogue": [{ "speaker": "บรรยาย", "text": "และในวินาทีนั้นเอง... ทุกอย่างก็เปลี่ยนไป" }],
+    "layout3d": "layouts3d/p10.png",
+    "background": "backgrounds/main-hall.png",
+    "refs": ["refs/locations/main-hall"]
+  },
+  {
+    "id": "p11",
+    "location": "โถงกลางหินอ่อน",
+    "characters": ["แซฟเฟียร์", "ขุนนาง", "ตัวแทนสภาเรือน", "ชายหน้ากาก"],
+    "camera": "montage / split panels closing in",
+    "action": "มอนทาจสายตาโลกที่เปลี่ยน: ขุนนางยื่นนามบัตร, ผู้แทนเรือนเสนอรับเธอไว้, ตัวแทนสภาเรือนยื่นหนังสือเชิญขึ้นทะเบียน, และเงาชายสวมหน้ากากจ้องเธอจากหลังเสา (บางมาก เกริ่นสมาคมวงกลวง)",
+    "dialogue": [
+      { "speaker": "ขุนนาง", "text": "หนูน้อย มาอยู่ในอุปถัมภ์เรือนเราไหม?" },
+      { "speaker": "ตัวแทนสภาเรือน", "text": "ขอเชิญลงทะเบียนพรหายากตามระเบียบรัฐ" }
+    ],
+    "layout3d": "layouts3d/p11.png",
+    "background": "backgrounds/main-hall.png",
+    "refs": ["refs/props/hollow-card"]
+  },
+  {
+    "id": "p12",
+    "location": "โถงกลางหินอ่อน",
+    "characters": ["แซฟเฟียร์"],
+    "camera": "close, weary",
+    "action": "แซฟเฟียร์ยิ้มแห้ง เหนื่อยใจ มองมือตัวเองที่ยังถือลูกแก้วดำ",
+    "dialogue": [{ "speaker": "แซฟเฟียร์ (คิด)", "text": "เห็นไหม... นี่แหละเหตุผลที่ฉันอยากเงียบๆ คนไม่เคยมองฉัน — มองแต่สิ่งที่ฉันทำให้ได้" }],
+    "layout3d": "layouts3d/p12.png",
+    "background": "backgrounds/main-hall.png",
+    "refs": ["refs/characters/sapphire.expressions"]
+  },
+  {
+    "id": "p13",
+    "location": "โถงกลางหินอ่อน → ทางเดิน",
+    "characters": ["แซฟเฟียร์", "มุก", "crowd"],
+    "camera": "medium, crowd swallowing",
+    "action": "แซฟเฟียร์เบี่ยงตัวลอดฝูงชนหนีออกไป มุกเพื่อนใหม่ร่าเริงพยายามตะโกนทักแต่ถูกฝูงชนกลืนหาย (เกริ่นตัวละคร)",
+    "dialogue": [{ "speaker": "มุก", "text": "เดี๋ยวสิ! เธอคือทายาทเรือนแซฟ—" }],
+    "layout3d": "layouts3d/p13.png",
+    "background": "backgrounds/main-hall.png",
+    "refs": ["refs/characters/pearl.turnaround"]
+  },
+  {
+    "id": "p14",
+    "location": "ระเบียงเงียบ",
+    "characters": ["แซฟเฟียร์", "นิล"],
+    "camera": "impact two-shot, lantern swinging",
+    "action": "แซฟเฟียร์เลี้ยวหัวมุมเข้าระเบียงเงียบ แล้วชนเข้ากับนิลเต็มแรง ตะเกียงในมือเขาแกว่ง",
+    "dialogue": [{ "speaker": "แซฟเฟียร์", "text": "ขอ-ขอโทษค่ะ—!" }],
+    "layout3d": "layouts3d/p14.png",
+    "background": "backgrounds/quiet-gallery.png",
+    "refs": ["refs/characters/obsidian.turnaround", "refs/props/obsidian-lantern"]
+  },
+  {
+    "id": "p15",
+    "location": "ระเบียงเงียบ",
+    "characters": ["แซฟเฟียร์", "นิล", "เงา"],
+    "camera": "surreal close, desaturated, blue-thread flicker",
+    "action": "จังหวะตัวกระทบ พลังถอนของแซฟเฟียร์สะดุดเอง ภาพมืดวูบ เธอ 'เห็น' สิ่งดำสนิทขดลึกในตัวนิล เงาของเขาขยับผิดจังหวะราวจ้องเธอกลับ",
+    "dialogue": [{ "speaker": "แซฟเฟียร์ (คิด)", "text": "...อะไรน่ะ? ทำไม... ดำขนาดนั้น ไม่เคยเห็นในใครมาก่อน" }],
+    "layout3d": "layouts3d/p15.png",
+    "background": "backgrounds/quiet-gallery.png",
+    "refs": ["refs/characters/obsidian.turnaround", "refs/characters/shadow.turnaround"]
+  },
+  {
+    "id": "p16",
+    "location": "ระเบียงเงียบ",
+    "characters": ["แซฟเฟียร์", "นิล"],
+    "camera": "eye-level two-shot, bickering",
+    "action": "ทั้งคู่ตั้งสติ ลุกขึ้นทะเลาะกันงั้นๆ นิลเย็นชา แซฟเฟียร์สวนกลับไม่ยอม",
+    "dialogue": [
+      { "speaker": "นิล", "text": "ระวังหน่อยสิ นางเอกประจำวันนี้" },
+      { "speaker": "แซฟเฟียร์", "text": "หิ้วตะเกียงเดินกลางแดดเปรี้ยงๆ แท้ๆ ยังมีหน้ามาว่าฉันอีกนะ" }
+    ],
+    "layout3d": "layouts3d/p16.png",
+    "background": "backgrounds/quiet-gallery.png",
+    "refs": ["refs/characters/sapphire.expressions", "refs/characters/obsidian.expressions"]
+  },
+  {
+    "id": "p17",
+    "location": "ระเบียงเงียบ",
+    "characters": ["แซฟเฟียร์", "นิล"],
+    "camera": "high wide, pull back",
+    "action": "ทั้งคู่เชิดเดินแยกคนละทาง กล้องถอยสูงขึ้น — แต่เงาบนพื้นของทั้งสองเอนเข้าหากันแวบหนึ่งก่อนจะจางไป",
+    "dialogue": [{ "speaker": "บรรยาย", "text": "ในวันที่เธอเสียความเป็นคนธรรมดาไป เธอก็ได้พบปริศนาที่จะเปลี่ยนชีวิตเธอไปตลอดกาล — โดยไม่ทันรู้ตัว" }],
+    "layout3d": "layouts3d/p17.png",
+    "background": "backgrounds/quiet-gallery.png",
+    "refs": ["refs/characters/sapphire.turnaround", "refs/characters/obsidian.turnaround"]
+  }
+]

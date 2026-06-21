@@ -1,0 +1,4 @@
+A quiet side gallery of the Selestian Conservatory of Heirs, an arched colonnade balcony lined with slender cream-and-gold marble columns and graceful arches, jeweled gas lamps spaced along the wall, warm sunlight streaming in through the arches in soft golden shafts, overlooking the open boon-training courtyard ringed by arched colonnades below, calmer and more intimate than the grand main hall, ornate Victorian-fantasy detailing, soft warm light, peaceful hushed atmosphere, empty scene, no characters, no figures, consistent webtoon manhwa art style, clean crisp line art, soft cel shading, jewel-tone palette, cinematic soft lighting, romance-fantasy court setting, high detail
+
+style: consistent webtoon manhwa art style, clean crisp line art, soft cel shading, jewel-tone palette, cinematic soft lighting, romance-fantasy court setting, high detail, vertical webtoon panel composition
+attach refs: refs/locations/conservatory
