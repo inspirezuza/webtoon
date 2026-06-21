@@ -18,6 +18,7 @@ import argparse
 import base64
 import html as _html
 import json
+import os
 import re
 import sys
 from io import BytesIO
@@ -221,8 +222,36 @@ header.top {{ background:linear-gradient(120deg,var(--accent2),var(--accent));
   color:#fff; padding:26px 34px; border-radius:14px; margin-bottom:28px; }}
 header.top h1 {{ border:none; margin:0; color:#fff; }}
 header.top p {{ margin:6px 0 0; opacity:.9; }}
+/* --- top action bar (back to dashboard / cross-nav) --- */
+.topbar {{ position:sticky; top:0; z-index:20; display:flex; align-items:center; gap:9px; flex-wrap:wrap;
+  background:rgba(246,247,251,.93); backdrop-filter:blur(6px);
+  padding:12px 48px; margin:-40px -48px 18px; border-bottom:1px solid #e6e8f0; }}
+.topbar a {{ text-decoration:none; font-size:13px; padding:7px 14px; border-radius:9px;
+  border:1px solid var(--line); color:#2a2f52; background:#fff; white-space:nowrap; }}
+.topbar a.primary {{ color:#fff; border:none; background:linear-gradient(135deg,var(--accent),var(--accent2)); }}
+.topbar a:hover {{ filter:brightness(1.04); }}
+.topbar a.disabled {{ opacity:.4; pointer-events:none; }}
+.topbar .spacer {{ flex:1; }}
+/* --- sidebar: filter + active highlight --- */
+nav input.filter {{ width:100%; margin-bottom:12px; padding:8px 11px; border-radius:8px;
+  border:1px solid var(--line); background:var(--ink); color:var(--fg); font-size:13px; }}
+nav input.filter::placeholder {{ color:var(--muted); }}
+nav a.active {{ background:var(--ink); opacity:1; box-shadow:inset 3px 0 0 var(--accent); }}
+nav a.hidden {{ display:none; }}
+/* --- floating back-to-top --- */
+.totop {{ position:fixed; right:22px; bottom:22px; width:44px; height:44px; border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; border:none;
+  font-size:20px; cursor:pointer; box-shadow:0 6px 18px rgba(10,14,50,.35);
+  opacity:0; pointer-events:none; transition:opacity .2s; z-index:30; }}
+.totop.show {{ opacity:1; pointer-events:auto; }}
+/* --- image lightbox --- */
+.pgrid img {{ cursor:zoom-in; }}
+.lightbox {{ position:fixed; inset:0; background:rgba(8,10,25,.9); display:none;
+  align-items:center; justify-content:center; z-index:50; cursor:zoom-out; padding:30px; }}
+.lightbox.open {{ display:flex; }}
+.lightbox img {{ max-width:95%; max-height:95%; border-radius:8px; box-shadow:0 10px 40px rgba(0,0,0,.5); }}
 @media(max-width:760px){{ .wrap{{flex-direction:column;}} nav{{width:auto;height:auto;position:static;}}
-  main{{padding:20px;}} }}
+  main{{padding:20px;}} .topbar{{padding:12px 20px;margin:-20px -20px 16px;}} }}
 </style>
 </head>
 <body>
@@ -230,23 +259,67 @@ header.top p {{ margin:6px 0 0; opacity:.9; }}
 <nav>
 <h2>{nav_title}</h2>
 <div class="sub">{nav_sub}</div>
+{filter_box}
 {nav_links}
 </nav>
 <main>
+{topbar}
 <header class="top"><h1>{title}</h1><p>{subtitle}</p></header>
 {sections}
 </main>
 </div>
+<button class="totop" aria-label="กลับขึ้นบน" title="กลับขึ้นบน">↑</button>
+<div class="lightbox"><img alt=""></div>
+{scripts}
 </body>
 </html>
 """
+
+
+_SCRIPTS = """<script>
+(function(){
+  var links = [].slice.call(document.querySelectorAll('nav a[href^="#"]'));
+  var map = {}; links.forEach(function(a){ map[a.getAttribute('href').slice(1)] = a; });
+  var secs = [].slice.call(document.querySelectorAll('main section[id]'));
+  // scrollspy: highlight the section currently in view
+  function spy(){
+    var top = window.scrollY + 120, cur = null;
+    secs.forEach(function(s){ if (s.offsetTop <= top) cur = s.id; });
+    links.forEach(function(a){ a.classList.remove('active'); });
+    if (cur && map[cur]) map[cur].classList.add('active');
+  }
+  // floating back-to-top
+  var tt = document.querySelector('.totop');
+  function onScroll(){
+    spy();
+    if (window.scrollY > 400) tt.classList.add('show'); else tt.classList.remove('show');
+  }
+  window.addEventListener('scroll', onScroll, {passive:true}); onScroll();
+  tt.addEventListener('click', function(){ window.scrollTo({top:0, behavior:'smooth'}); });
+  // sidebar filter
+  var f = document.querySelector('nav input.filter');
+  if (f) f.addEventListener('input', function(){
+    var q = f.value.trim().toLowerCase();
+    links.forEach(function(a){
+      a.classList.toggle('hidden', q && a.textContent.toLowerCase().indexOf(q) < 0);
+    });
+  });
+  // lightbox: click any panel image to zoom
+  var lb = document.querySelector('.lightbox'), lbimg = lb.querySelector('img');
+  document.querySelectorAll('.pgrid img').forEach(function(img){
+    img.addEventListener('click', function(){ lbimg.src = img.src; lb.classList.add('open'); });
+  });
+  lb.addEventListener('click', function(){ lb.classList.remove('open'); lbimg.src = ''; });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape'){ lb.classList.remove('open'); lbimg.src=''; } });
+})();
+</script>"""
 
 
 def _slugify_anchor(idx):
     return f"sec-{idx}"
 
 
-def build_html(title, subtitle, nav_title, nav_sub, parts):
+def build_html(title, subtitle, nav_title, nav_sub, parts, topbar="", filter_box=""):
     """parts: list of dicts {label, html}. Returns the full page string."""
     nav_links, sections = [], []
     for idx, p in enumerate(parts):
@@ -260,7 +333,32 @@ def build_html(title, subtitle, nav_title, nav_sub, parts):
         nav_sub=_html.escape(nav_sub),
         nav_links="\n".join(nav_links),
         sections="\n".join(sections),
+        topbar=topbar,
+        filter_box=filter_box,
+        scripts=_SCRIPTS,
     )
+
+
+def _href(from_file, to_file):
+    """POSIX relative href from one file to another (works on Pages + local)."""
+    return Path(os.path.relpath(Path(to_file), Path(from_file).parent)).as_posix()
+
+
+def _topbar(buttons):
+    """buttons: list of (label, href, css_class). href=None -> disabled. A None
+    entry inserts a flexible spacer."""
+    out = []
+    for b in buttons:
+        if b is None:
+            out.append('<span class="spacer"></span>')
+            continue
+        label, href, cls = b
+        cls = (cls + " ").strip()
+        if href:
+            out.append(f'<a class="{cls}" href="{href}">{_html.escape(label)}</a>')
+        else:
+            out.append(f'<span class="{cls} disabled" role="link">{_html.escape(label)}</span>')
+    return '<div class="topbar">' + "".join(out) + "</div>"
 
 
 def _read(path):
@@ -385,14 +483,31 @@ def build_series_review(slug=None, root=".", config=None):
         if p:
             parts.append(p)
 
+    out = sdir / "review.html"
+    root_p = Path(root)
+    eps_index = sdir / "episodes"
+    first_ep = None
+    if eps_index.exists():
+        for ed in sorted(eps_index.glob("ep*")):
+            if (ed / "output" / "review.html").exists():
+                first_ep = ed / "output" / "review.html"
+                break
+    topbar = _topbar([
+        ("← แดชบอร์ด", _href(out, root_p / "index.html"), "primary"),
+        None,
+        ("ตอนแรก →", _href(out, first_ep) if first_ep else None, ""),
+    ])
+    filter_box = '<input class="filter" type="search" placeholder="🔍 ค้นหาในไบเบิล…" aria-label="ค้นหา">'
+
     html_doc = build_html(
         title=f"Series Bible — {slug}",
         subtitle="ไบเบิลซีรีส์ทั้งหมดสำหรับตรวจทาน",
         nav_title="SERIES BIBLE",
         nav_sub=slug,
         parts=parts,
+        topbar=topbar,
+        filter_box=filter_box,
     )
-    out = sdir / "review.html"
     out.write_text(html_doc, encoding="utf-8")
     return out
 
@@ -419,16 +534,44 @@ def build_episode_review(ep, slug=None, root=".", config=None):
         if p:
             parts.append(p)
 
+    out_dir = edir / "output"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out = out_dir / "review.html"
+    root_p = Path(root)
+    sdir = edir.parent.parent  # series/<slug>/episodes/epNN -> series/<slug>
+
+    # prev / next episode (only link ones that already have a review.html)
+    cur = ep_name(ep)
+    sibs = sorted(d for d in (sdir / "episodes").glob("ep*") if d.is_dir())
+    names = [d.name for d in sibs]
+    idx = names.index(cur) if cur in names else -1
+
+    def _sib_review(j):
+        if 0 <= j < len(sibs):
+            r = sibs[j] / "output" / "review.html"
+            if r.exists() and sibs[j].name != cur:
+                return r
+        return None
+
+    prev_r = _sib_review(idx - 1) if idx >= 0 else None
+    next_r = _sib_review(idx + 1) if idx >= 0 else None
+    bible = sdir / "review.html"
+    topbar = _topbar([
+        ("← แดชบอร์ด", _href(out, root_p / "index.html"), "primary"),
+        ("📖 ไบเบิล", _href(out, bible) if bible.exists() else None, ""),
+        None,
+        ("‹ ตอนก่อน", _href(out, prev_r) if prev_r else None, ""),
+        ("ตอนถัดไป ›", _href(out, next_r) if next_r else None, ""),
+    ])
+
     html_doc = build_html(
         title=f"{slug} — {ep_name(ep)}",
         subtitle="ตอนนี้สำหรับตรวจทาน",
         nav_title="EPISODE",
         nav_sub=f"{slug} / {ep_name(ep)}",
         parts=parts,
+        topbar=topbar,
     )
-    out_dir = edir / "output"
-    out_dir.mkdir(parents=True, exist_ok=True)
-    out = out_dir / "review.html"
     out.write_text(html_doc, encoding="utf-8")
     return out
 
