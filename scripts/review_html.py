@@ -15,10 +15,12 @@ Output:
 """
 
 import argparse
+import base64
 import html as _html
 import json
 import re
 import sys
+from io import BytesIO
 from pathlib import Path
 
 from scripts.lib.config import load_config
@@ -278,10 +280,25 @@ def _svg_part(label, path):
     return {"label": label, "html": f"<h1>{_html.escape(label)}</h1>\n<div class='graph'>{svg}</div>"}
 
 
+def _img_data_uri(path, max_w=480, quality=80):
+    """Downscaled base64 JPEG data URI so review.html is truly self-contained
+    (works in the Claude preview, when moved, or emailed — not just file://)."""
+    try:
+        from PIL import Image
+
+        im = Image.open(path).convert("RGB")
+        im.thumbnail((max_w, 10000))
+        buf = BytesIO()
+        im.save(buf, format="JPEG", quality=quality)
+        return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
+    except Exception:
+        return None
+
+
 def _panels_gallery_part(edir):
-    """Storyboard-with-images from panels.json. Embeds generated PNGs (relative to
-    output/review.html) so the user sees the whole episode in one file. PNGs are
-    produced by scripts.gen_images_gemini; missing ones show a placeholder."""
+    """Storyboard-with-images from panels.json. Embeds generated PNGs as inline
+    base64 (self-contained) so the whole episode shows in one portable file. PNGs
+    are produced by scripts.gen_images; missing ones show a placeholder."""
     pj = edir / "panels.json"
     if not pj.exists():
         return None
@@ -308,10 +325,10 @@ def _panels_gallery_part(edir):
         for rel, tag in slots:
             if not rel:
                 continue
-            if (edir / rel).exists():
+            uri = _img_data_uri(edir / rel)
+            if uri:
                 any_img = True
-                src = "../" + _html.escape(str(rel))
-                imgs.append(f"<figure><img src='{src}' alt='{tag}'><figcaption>{tag}: {_html.escape(str(rel))}</figcaption></figure>")
+                imgs.append(f"<figure><img src='{uri}' alt='{tag}'><figcaption>{tag}: {_html.escape(str(rel))}</figcaption></figure>")
             else:
                 imgs.append(f"<div class='ph'>{tag} — ยังไม่ได้ gen</div>")
         head = f"{p.get('id', '')} · {p.get('camera', '')}"

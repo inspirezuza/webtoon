@@ -54,3 +54,26 @@ def test_build_episode_review(tmp_path):
     assert out.exists()
     assert out.parent.name == "output"
     assert "<!DOCTYPE html>" in out.read_text(encoding="utf-8")
+
+
+def test_episode_review_embeds_images_as_data_uri(tmp_path):
+    import json
+    from PIL import Image
+
+    cfg = load_config("nope.json")
+    create_series("demo", root=tmp_path, config=cfg, templates_dir=tmp_path / "no_templates")
+    create_episode(1, slug="demo", root=tmp_path, config=cfg, templates_dir=tmp_path / "no_templates")
+    edir = tmp_path / "series" / "demo" / "episodes" / "ep01"
+    (edir / "backgrounds").mkdir(parents=True, exist_ok=True)
+    Image.new("RGB", (8, 8), (10, 20, 30)).save(edir / "backgrounds" / "hall.png")
+    (edir / "panels.json").write_text(
+        json.dumps([{"id": "p01", "camera": "wide", "action": "x",
+                     "background": "backgrounds/hall.png", "dialogue": []}]),
+        encoding="utf-8",
+    )
+    out = build_episode_review(1, slug="demo", root=tmp_path, config=cfg)
+    doc = out.read_text(encoding="utf-8")
+    # image is inlined (self-contained), not a relative path
+    assert "data:image/jpeg;base64," in doc
+    assert "../backgrounds/hall.png" not in doc
+    assert "สตอรีบอร์ด" in doc
